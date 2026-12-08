@@ -47,7 +47,7 @@ describe('handleWebRequest', () => {
   });
 
   it('allows larger bodies only for uploads', async () => {
-    const big = { text: '', file: { mimeType: 'application/pdf', dataBase64: 'A'.repeat(20_000) } };
+    const big = { text: '', file: { mimeType: 'application/pdf', dataBase64: 'JVBER' + 'A'.repeat(20_000) } };
     expect((await handleWebRequest(post(big), 'extract', runtime())).status).toBe(503);
     expect((await handleWebRequest(post({ ...big, language: 'en' }), 'brief', runtime())).status).toBe(413);
   });

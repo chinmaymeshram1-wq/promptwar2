@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createGeminiFromEnv, generateJson } from '../server/gemini';
 import { wrapUntrusted } from '../server/prompts';
-import { explainAssessment, extractFacility, sanitizeFields, ServiceError, validateBrief } from '../server/services';
+import { explainAssessment, validateBrief } from '../server/explain';
+import { extractFacility, sanitizeFields } from '../server/extract';
+import { ServiceError } from '../server/serviceContext';
 import { facility } from './fixtures';
 import { fakeClient, gemini } from './fakeModel';
 

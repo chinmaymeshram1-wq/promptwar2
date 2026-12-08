@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import type { ApiError } from '../shared/schemas.js';
 import { cacheKey, type TtlCache } from './cache.js';
 import type { RateLimiter } from './rateLimit.js';
-import { ServiceError } from './services.js';
+import { ServiceError } from './serviceContext.js';
 
 /** Default body cap for JSON endpoints. */
 export const MAX_BODY_BYTES = 16 * 1024;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFacilityText } from '../shared/textReader';
-import { SAMPLE_TEXT } from '../src/views/report/InputStep';
+import { SAMPLE_TEXT } from '../src/views/steps/InputStep';
 
 describe('readFacilityText (rule-based reader)', () => {
   it('reads the sample description with a quote for every value', () => {

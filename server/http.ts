@@ -12,7 +12,8 @@ import { TtlCache } from './cache.js';
 import { createGeminiFromEnv, type GeminiConfig } from './gemini.js';
 import { handleEndpoint, MAX_BODY_BYTES, MAX_UPLOAD_BODY_BYTES } from './handler.js';
 import { RateLimiter } from './rateLimit.js';
-import { explainAssessment, extractFacility } from './services.js';
+import { explainAssessment } from './explain.js';
+import { extractFacility } from './extract.js';
 
 const RATE_LIMIT_PER_MINUTE = 10;
 const CACHE_ENTRIES = 200;

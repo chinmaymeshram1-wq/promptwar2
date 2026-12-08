@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { assess } from '../../shared/assessment';
 import type { FacilityInput } from '../../shared/schemas';
 import { downloadText } from '../download';
@@ -12,6 +12,11 @@ import { clearDocuments, deleteDocument, loadDocuments, type SavedDocument } fro
 export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => void }) {
   const { t, language } = useI18n();
   const [documents, setDocuments] = useState<SavedDocument[]>(() => loadDocuments());
+  // Recompute each document's intensity once per list change, not on every render.
+  const intensities = useMemo(
+    () => new Map(documents.map((doc) => [doc.id, assess(doc.input).footprint.totalIntensity])),
+    [documents],
+  );
 
   const pdf = (doc: SavedDocument) =>
     void downloadReportPdf(
@@ -53,7 +58,6 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
       ) : (
         <ul className="docs">
           {documents.map((doc) => {
-            const { footprint } = assess(doc.input);
             return (
               <li key={doc.id} className="card doc">
                 <div className="doc-icon" aria-hidden="true">
@@ -62,7 +66,7 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
                 <div className="doc-body">
                   <h2>{doc.name}</h2>
                   <p className="muted small">
-                    {sectorLabel(doc.input.sector, language)} · {formatNumber(footprint.totalIntensity)} t CO2/t ·{' '}
+                    {sectorLabel(doc.input.sector, language)} · {formatNumber(intensities.get(doc.id) ?? 0)} t CO2/t ·{' '}
                     {t('savedOn')} {new Date(doc.savedAt).toLocaleString('en-IN')}
                     {doc.brief ? ` · ${t('withBrief')}` : ''}
                   </p>

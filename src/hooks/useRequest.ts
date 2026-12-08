@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiRequestError } from '../api';
 
-export type RequestState<T> =
+type RequestState<T> =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string; status: number }

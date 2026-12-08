@@ -5,9 +5,9 @@ import type { ExtractResponse, FacilityInput } from '../../shared/schemas';
 import { Stepper } from '../components/Stepper';
 import type { useFacility } from '../hooks/useFacility';
 import { useI18n } from '../i18n';
-import { InputStep } from './report/InputStep';
-import { ReportStep } from './report/ReportStep';
-import { ReviewStep } from './report/ReviewStep';
+import { InputStep } from './steps/InputStep';
+import { ReportStep } from './steps/ReportStep';
+import { ReviewStep } from './steps/ReviewStep';
 
 /** Starting point for manual entry: required numbers left empty so the user must fill them. */
 export const BLANK_INPUT: FacilityInput = {

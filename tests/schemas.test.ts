@@ -32,6 +32,17 @@ describe('API and deal schemas', () => {
     expect(ExtractRequestSchema.safeParse({ text: 'We make 100 tonnes of steel a month.' }).success).toBe(true);
   });
 
+  it('accepts uploads only when content matches the declared type', () => {
+    const upload = (mimeType: string, dataBase64: string) =>
+      ExtractRequestSchema.safeParse({ file: { mimeType, dataBase64 } }).success;
+    expect(upload('application/pdf', 'JVBERi0xLjQ=')).toBe(true);
+    expect(upload('image/png', 'iVBORw0KGgoAAAA=')).toBe(true);
+    expect(upload('image/png', 'JVBERi0xLjQ=')).toBe(false);
+    expect(upload('application/pdf', 'not base64!')).toBe(false);
+    expect(upload('text/plain', 'aGVsbG8=')).toBe(false);
+    expect(ExtractRequestSchema.safeParse({}).success).toBe(false);
+  });
+
   it('accepts only supported languages', () => {
     expect(BriefRequestSchema.safeParse({ input: facility(), language: 'hi' }).success).toBe(true);
     expect(BriefRequestSchema.safeParse({ input: facility(), language: 'fr' }).success).toBe(false);

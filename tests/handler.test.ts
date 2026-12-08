@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { TtlCache } from '../server/cache';
 import { handleEndpoint, isSameOrigin, MAX_BODY_BYTES, type HandlerRequest } from '../server/handler';
 import { RateLimiter } from '../server/rateLimit';
-import { ServiceError } from '../server/services';
+import { ServiceError } from '../server/serviceContext';
 
 const schema = z.object({ name: z.string().min(1, 'Name required') });
 const request = (overrides: Partial<HandlerRequest> = {}): HandlerRequest => ({

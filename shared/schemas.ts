@@ -77,6 +77,18 @@ export const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/
 /** About 3 MB of file once base64-encoded; keeps requests under the 4.5 MB serverless body limit. */
 export const MAX_FILE_BASE64_CHARS = 4_000_000;
 
+/** Base64 prefixes of each type's magic bytes (%PDF, PNG, JPEG SOI, RIFF), so a renamed file is rejected. */
+const FILE_SIGNATURES: Record<(typeof FILE_TYPES)[number], string> = {
+  'application/pdf': 'JVBER',
+  'image/png': 'iVBORw0KGgo',
+  'image/jpeg': '/9j/',
+  'image/webp': 'UklGR',
+};
+
+/** True when the file content starts with the signature of its declared type. */
+export const matchesSignature = (file: { mimeType: (typeof FILE_TYPES)[number]; dataBase64: string }): boolean =>
+  file.dataBase64.startsWith(FILE_SIGNATURES[file.mimeType]);
+
 export const ExtractRequestSchema = z
   .object({
     text: z.string().trim().max(LIMITS.textMaxChars).default(''),
@@ -89,6 +101,7 @@ export const ExtractRequestSchema = z
           .max(MAX_FILE_BASE64_CHARS, 'File is too large (max 3 MB).')
           .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'File data is not valid base64.'),
       })
+      .refine(matchesSignature, 'File content does not match its type.')
       .optional(),
   })
   .refine((body) => body.file !== undefined || body.text.length >= 20, {

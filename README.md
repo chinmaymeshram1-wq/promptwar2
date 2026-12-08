@@ -6,7 +6,7 @@
 
 **Live app:** _added after deployment_ · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
 
-![Tests](https://img.shields.io/badge/tests-118%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25%20lines-brightgreen)
 ![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-brightgreen)
 ![Gemini](https://img.shields.io/badge/Google-Gemini%20API-4285F4)
@@ -115,7 +115,7 @@ flowchart LR
 | AI         | **Google Gemini API** (`@google/genai`): JSON mode with response schemas, system instructions, safety settings, a **three-model fallback chain** and per-call timeouts  |
 | Validation | Zod 4 on every boundary: form, API bodies, AI output and browser storage                                                                                                |
 | Backend    | Vercel Functions (`api/extract`, `api/brief`) sharing one framework-agnostic handler                                                                                    |
-| Quality    | Vitest + Testing Library + axe-core, type-aware ESLint, knip (dead code), Prettier, GitHub Actions CI                                                                   |
+| Quality    | Vitest + Testing Library + axe-core, type-aware ESLint, Prettier, GitHub Actions CI                                                                                     |
 
 ## How it works (usage)
 
@@ -143,7 +143,7 @@ flowchart LR
 
 ## Testing
 
-`npm run coverage` runs **118 tests in 15 files**, with **97.1% statements, 97.6% lines, 94.4% functions and 89.8% branches**
+`npm run coverage` runs **119 tests in 15 files**, with **97.0% statements, 97.7% lines, 94.5% functions and 89.7% branches**
 (CI fails below 85/75/85/85).
 
 | Area                            | What is covered                                                                                                                                                                                                                                                                 |
@@ -165,12 +165,12 @@ cp .env.example .env.local   # add GEMINI_API_KEY (optional: everything except t
 npm run dev                  # http://localhost:5173 with /api/extract and /api/brief mounted
 ```
 
-| Script             | Purpose                                                  |
-| ------------------ | -------------------------------------------------------- |
-| `npm run dev`      | Vite dev server with the real API handlers               |
-| `npm run check`    | Lint (type-aware), type-check, dead-code check and tests |
-| `npm run coverage` | Tests with coverage floors                               |
-| `npm run build`    | Type-check and production build                          |
+| Script             | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `npm run dev`      | Vite dev server with the real API handlers |
+| `npm run check`    | Lint (type-aware), type-check and tests    |
+| `npm run coverage` | Tests with coverage floors                 |
+| `npm run build`    | Type-check and production build            |
 
 **Deploy to Vercel:** import the repository (framework preset Vite, from `vercel.json`), add `GEMINI_API_KEY` as an
 environment variable, and deploy. Optionally set `GEMINI_MODELS` (comma-separated) to change the model chain.
@@ -182,7 +182,8 @@ api/                      Vercel Functions: extract.ts, brief.ts
 server/
   handler.ts              HTTP policy shared by all endpoints (method, origin, size, schema, rate limit, cache, errors)
   http.ts                 Web Request/Response adapter and per-instance runtime
-  services.ts             AI features: extract (with per-field validation) and brief (server recompute + fallback)
+  extract.ts, explain.ts  The two AI features: read bills/text (per-field validation, rule-based fallback) and explain (server recompute)
+  serviceContext.ts       Shared service context and user-safe errors
   gemini.ts, prompts.ts   Model chain with timeouts; prompts and response schemas
   cache.ts, rateLimit.ts  Bounded TTL/LRU cache and per-IP limiter
 shared/                   Pure, deterministic and fully tested
@@ -193,7 +194,7 @@ shared/                   Pure, deterministic and fully tested
   schemas.ts              Zod schemas for every boundary
 src/                      React app: views/ (report steps, deal, rules, documents, method), components/, hooks/,
                           i18n (English/Hindi), report.ts + pdf.ts (buyer PDF), vault (My documents)
-tests/                    118 unit, integration and accessibility tests
+tests/                    119 unit, integration and accessibility tests
 ```
 
 ## Assumptions and limitations
@@ -219,7 +220,7 @@ state-level grid factors, and export of the EU CBAM communication template.
 
 Built during PromptWars × ABC NMIET (8 December 2026). Development was AI-assisted (Claude Code), as allowed by the event
 rules. Open-source libraries: React, Vite, Zod, `@google/genai`, Vitest, Testing Library, axe-core, ESLint,
-typescript-eslint, knip and Prettier.
+typescript-eslint, and Prettier.
 
 ## License
 
