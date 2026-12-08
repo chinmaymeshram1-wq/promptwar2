@@ -4,7 +4,7 @@
 > Describe your factory in plain words or paste a bill. Gemini reads it and explains the results in English or Hindi.
 > **Every number comes from tested, deterministic code, never from the language model.**
 
-**Live app:** _added after deployment_ · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
+**Live app:** https://promptwar2-ochre.vercel.app · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
 
 ![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25%20lines-brightgreen)
