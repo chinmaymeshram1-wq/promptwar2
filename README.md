@@ -6,7 +6,7 @@
 
 **Live app:** https://promptwar2-ochre.vercel.app · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
 
-![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-125%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25%20lines-brightgreen)
 ![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-brightgreen)
 ![Gemini](https://img.shields.io/badge/Google-Gemini%20API-4285F4)
@@ -45,8 +45,6 @@ Secondary users: export managers pricing a deal, and suppliers to large listed I
 
 | Feature                                  | What it does                                                                                                                                                                            |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Feature                                  | What it does                                                                                                                                                                            |
-| ---                                      | ---                                                                                                                                                                                     |
 | **3-step guided flow**                   | **1. Add data → 2. Review → 3. Report**, with a progress stepper, so a first-time user is never lost.                                                                                   |
 | **Upload a bill (PDF / photo)**          | Electricity bill, fuel invoice or production log, up to 3 MB. Gemini reads the document and fills the form with an **exact quote for every value**.                                     |
 | **Describe in words**                    | English or Hinglish text. If Gemini is busy or unavailable, a tested **rule-based reader** extracts the same figures, so text input always works.                                       |
@@ -54,6 +52,7 @@ Secondary users: export managers pricing a deal, and suppliers to large listed I
 | **Review before compute**                | Every extracted value is editable; required numbers are validated with clear messages before the report is generated.                                                                   |
 | **Carbon report**                        | Direct and indirect emissions **per tonne of product**, CBAM-chargeable emissions for the sector, and annual CO2.                                                                       |
 | **CBAM outlook 2026–2034**               | The yearly carbon border cost on your exports as the charge phases in from 2.5% to 100%.                                                                                                |
+| **Charts at a glance**                   | A donut of **where your CO2 comes from** (coal, diesel, grid power) and a bar of **where the shipment money goes** (costs, duty, CBAM, profit), with exact values in both languages.    |
 | **Cuts that pay back**                   | IE3 motors, variable-speed drives, rooftop solar and coal-to-gas, each with investment, energy saving, **CBAM saving**, CO2 cut and payback.                                            |
 | **AI suggestions (English / हिंदी)**      | Requested automatically on the report: Gemini explains the computed figures step by step and sets priorities, with a visible "how this answer was produced" trace.                      |
 | **PDF carbon report for EU buyers**      | One click produces a multi-section English PDF (supplier, emissions per tonne, sources, CBAM outlook, reduction plan, summary, method), ready to attach to an order.                    |
@@ -129,7 +128,7 @@ flowchart LR
 ## Security and responsible AI
 
 - **API key on the server only.** It is never prefixed `VITE_` and never sent to the browser. `.env*` files are git-ignored.
-- **Input validation everywhere:** Zod with bounds on every number, an 8 KB body cap, a 2,000-character text cap,
+- **Input validation everywhere:** Zod with bounds on every number, a 16 KB body cap (4.4 MB only on the upload endpoint), a 2,000-character text cap,
   `Content-Type` enforcement, and same-origin checks (403 cross-site).
 - **Abuse limits:** per-IP rate limiting (10 per minute) and response caching (repeat answers cost 0 tokens).
 - **Prompt-injection defence:** untrusted text is delimited, the system instruction says to ignore instructions inside it,
@@ -143,7 +142,7 @@ flowchart LR
 
 ## Testing
 
-`npm run coverage` runs **119 tests in 15 files**, with **97.0% statements, 97.7% lines, 94.5% functions and 89.7% branches**
+`npm run coverage` runs **125 tests in 16 files**, with **97.1% statements, 97.7% lines, 94.7% functions and 89.5% branches**
 (CI fails below 85/75/85/85).
 
 | Area                            | What is covered                                                                                                                                                                                                                                                                 |
@@ -153,7 +152,7 @@ flowchart LR
 | AI layer (scripted fake Gemini) | Model fallback on errors, invalid JSON and wrong-shaped JSON; per-field sanitising; prompt delimiter spoofing; brief limited to computed facts; unknown action ids dropped; rule-based fallback in Hindi; inline PDF upload to Gemini; rule-based reader when every model fails |
 | HTTP                            | 405 / 403 / 415 / 413 / 400 / 429 paths, cache hits, safe vs hidden errors, security headers, oversized `Content-Length`                                                                                                                                                        |
 | UI (jsdom)                      | The 3-step flow from demo, text and PDF upload; file type and size rejection; AI errors and retry; the whole interface in Hindi; PDF download; save → open documents; deal edits; rule filtering; **axe accessibility checks** on every screen                                  |
-| Rule-based reader and PDF       | Pattern extraction with evidence quotes; report content built from calculator output; PDF rendering with PDF-safe text                                                                                                                                                          |
+| Rule-based reader, PDF, charts  | Pattern extraction with evidence quotes; report content built from calculator output; PDF rendering with PDF-safe text; chart share maths and loss/empty states                                                                                                                 |
 
 ## Running locally
 
@@ -194,7 +193,7 @@ shared/                   Pure, deterministic and fully tested
   schemas.ts              Zod schemas for every boundary
 src/                      React app: views/ (report steps, deal, rules, documents, method), components/, hooks/,
                           i18n (English/Hindi), report.ts + pdf.ts (buyer PDF), vault (My documents)
-tests/                    119 unit, integration and accessibility tests
+tests/                    125 unit, integration and accessibility tests
 ```
 
 ## Assumptions and limitations
@@ -213,7 +212,7 @@ tests/                    119 unit, integration and accessibility tests
 
 ## Roadmap
 
-Photo upload of bills and motor nameplates (Gemini vision), precursor emissions for complex goods, the UK CBAM cost model,
+Motor nameplate photos (Gemini vision), precursor emissions for complex goods, the UK CBAM cost model,
 state-level grid factors, and export of the EU CBAM communication template.
 
 ## Disclosure
