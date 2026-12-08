@@ -9,7 +9,10 @@ import { cacheKey, type TtlCache } from './cache.js';
 import type { RateLimiter } from './rateLimit.js';
 import { ServiceError } from './services.js';
 
-export const MAX_BODY_BYTES = 8 * 1024;
+/** Default body cap for JSON endpoints. */
+export const MAX_BODY_BYTES = 16 * 1024;
+/** Cap for the extract endpoint, which may carry a base64 bill (stays under the 4.5 MB serverless limit). */
+export const MAX_UPLOAD_BODY_BYTES = 4_400_000;
 
 export interface HandlerRequest {
   method: string | undefined;
@@ -38,6 +41,8 @@ export interface Endpoint<Req, Res> {
   name: string;
   schema: z.ZodType<Req>;
   run: (request: Req) => Promise<Res>;
+  /** Body size cap in bytes; defaults to MAX_BODY_BYTES. */
+  maxBytes?: number;
   /** Only successful, fully AI-generated results are worth caching. */
   shouldCache?: (response: Res) => boolean;
 }
@@ -59,13 +64,13 @@ export function isSameOrigin(origin: string | undefined, host: string | undefine
 }
 
 /** Runs every cheap rejection before any parsing or model work. */
-function precheck(req: HandlerRequest): HandlerResponse<never> | null {
+function precheck(req: HandlerRequest, maxBytes: number): HandlerResponse<never> | null {
   if (req.method !== 'POST') return error(405, 'Method not allowed.', { Allow: 'POST' });
   if (!isSameOrigin(req.origin, req.host)) return error(403, 'Cross-origin requests are not allowed.');
   if (!req.contentType?.toLowerCase().startsWith('application/json')) {
     return error(415, 'Content-Type must be application/json.');
   }
-  if (Buffer.byteLength(req.rawBody, 'utf8') > MAX_BODY_BYTES) return error(413, 'Request body too large.');
+  if (Buffer.byteLength(req.rawBody, 'utf8') > maxBytes) return error(413, 'Request body too large.');
   return null;
 }
 
@@ -74,7 +79,7 @@ export async function handleEndpoint<Req, Res>(
   endpoint: Endpoint<Req, Res>,
   deps: EndpointDeps<Res>,
 ): Promise<HandlerResponse<Res>> {
-  const rejected = precheck(req);
+  const rejected = precheck(req, endpoint.maxBytes ?? MAX_BODY_BYTES);
   if (rejected) return rejected;
   const log = (event: Record<string, unknown>) =>
     deps.log?.({ requestId: req.requestId, endpoint: endpoint.name, ...event });

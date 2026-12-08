@@ -1,20 +1,17 @@
 import { useMemo, useState } from 'react';
 import type { Assessment } from '../../shared/assessment';
 import { calculateDeal } from '../../shared/deal';
-import { ASSUMPTIONS, FIRST_CBAM_YEAR, LAST_CBAM_YEAR } from '../../shared/factors';
+import { ASSUMPTIONS, DESTINATIONS, FIRST_CBAM_YEAR, LAST_CBAM_YEAR, SECTORS } from '../../shared/factors';
 import { DealInputSchema, type DealInput, type FacilityInput } from '../../shared/schemas';
 import { Card, NumberField, SelectField } from '../components/Field';
-import { DESTINATION_OPTIONS, SECTOR_OPTIONS } from '../components/FacilityForm';
 import { formatInr, formatNumber } from '../format';
 import { toFieldErrors } from '../hooks/useFacility';
+import { useI18n, type StringKey } from '../i18n';
+import { destinationLabel, sectorLabel } from '../labels';
 
 type NumericKey = { [K in keyof DealInput]: DealInput[K] extends number ? K : never }[keyof DealInput];
 
-const PAYER_OPTIONS = [
-  { value: 'exporter', label: 'Me (I cut my price or ship DDP)' },
-  { value: 'buyer', label: 'The buyer' },
-] as const;
-
+const COST_LABELS: StringKey[] = ['costProduction', 'costFreight', 'costOther', 'costDuty', 'costCarbon'];
 const YEAR_OPTIONS = Array.from({ length: LAST_CBAM_YEAR - FIRST_CBAM_YEAR + 1 }, (_, i) => {
   const year = String(FIRST_CBAM_YEAR + i);
   return { value: year, label: year };
@@ -43,75 +40,78 @@ function initialDeal(facility: FacilityInput | null, assessment: Assessment | nu
 }
 
 export function DealView({ facility, assessment }: { facility: FacilityInput | null; assessment: Assessment | null }) {
+  const { t, language } = useI18n();
   const [deal, setDeal] = useState<DealInput>(() => initialDeal(facility, assessment));
   const parsed = useMemo(() => DealInputSchema.safeParse(deal), [deal]);
   const errors = parsed.success ? {} : toFieldErrors(parsed.error.issues);
   const result = useMemo(() => (parsed.success ? calculateDeal(parsed.data) : null), [parsed]);
   const set = <K extends keyof DealInput>(key: K, value: DealInput[K]) => setDeal((d) => ({ ...d, [key]: value }));
-  const num = (key: NumericKey, label: string, hint?: string) => (
+  const payerOptions = [
+    { value: 'exporter', label: t('payerMe') },
+    { value: 'buyer', label: t('payerBuyer') },
+  ] as const;
+  const num = (key: NumericKey, label: StringKey, hint?: string) => (
     <NumberField
-      label={label}
+      label={t(label)}
       hint={hint}
       value={deal[key]}
-      error={errors[key]}
+      error={errors[key] ? t(Number.isNaN(deal[key]) ? 'enterNumber' : 'checkValue') : undefined}
       onChange={(value) => setDeal((d) => ({ ...d, [key]: value }))}
     />
   );
 
   return (
-    <div className="stack">
+    <div className="stack fade-in">
       <header className="page-head">
-        <h1>What will I really earn on this export?</h1>
-        <p>
-          Price, freight, duty and the carbon border charge in one place: your profit, break-even and the price that
-          protects your margin.
-        </p>
+        <h1>{t('dealTitle')}</h1>
+        <p>{t('dealIntro')}</p>
       </header>
-      <Card title="The shipment">
-        <div className="grid-3">
+      <Card title={t('shipment')}>
+        <div className="form-grid">
           <SelectField
-            label="Destination"
+            label={t('destination')}
             value={deal.destination}
-            options={DESTINATION_OPTIONS}
+            options={DESTINATIONS.map((value) => ({ value, label: destinationLabel(value, language) }))}
             onChange={(v) => set('destination', v)}
           />
-          <SelectField label="Sector" value={deal.sector} options={SECTOR_OPTIONS} onChange={(v) => set('sector', v)} />
           <SelectField
-            label="Shipment year"
+            label={t('sector')}
+            value={deal.sector}
+            options={SECTORS.map((value) => ({ value, label: sectorLabel(value, language) }))}
+            onChange={(v) => set('sector', v)}
+          />
+          <SelectField
+            label={t('year')}
             value={String(deal.year)}
             options={YEAR_OPTIONS}
             onChange={(v) => set('year', Number(v))}
           />
-          {num('quantityTonnes', 'Quantity (tonnes)')}
-          {num('sellingPriceInrPerTonne', 'Selling price (₹ per tonne)')}
-          {num('productionCostInrPerTonne', 'Production cost (₹ per tonne)')}
-          {num('freightInsuranceInr', 'Freight + insurance (₹, total)')}
-          {num('otherCostsInr', 'Other costs (₹, total)', 'Packing, port, agent, finance')}
-          {num('importDutyPct', 'Import duty (%)', 'Check the destination tariff for your HS code')}
+          {num('quantityTonnes', 'qty')}
+          {num('sellingPriceInrPerTonne', 'price')}
+          {num('productionCostInrPerTonne', 'prodCost')}
+          {num('freightInsuranceInr', 'freight')}
+          {num('otherCostsInr', 'other', t('otherHint'))}
+          {num('importDutyPct', 'duty', t('dutyHint'))}
           <SelectField
-            label="Who pays import duty?"
+            label={t('whoDuty')}
             value={deal.dutyBorneBy}
-            options={PAYER_OPTIONS}
+            options={payerOptions}
             onChange={(v) => set('dutyBorneBy', v)}
           />
-          {num('targetMarginPct', 'Target margin (%)')}
+          {num('targetMarginPct', 'target')}
         </div>
       </Card>
-      <Card title="Carbon">
-        <div className="grid-3">
-          {num(
-            'chargeableIntensity',
-            'Chargeable emissions (t CO2 per tonne)',
-            assessment ? 'Filled from your passport' : 'Build a passport to fill this',
-          )}
-          {num('euEtsPriceEur', 'EU carbon price (€ per t CO2)')}
-          {num('originCarbonPriceEur', 'Carbon price paid in India (€ per t CO2)')}
-          {num('eurInr', 'Exchange rate (₹ per €)')}
-          {num('buyerAnnualTonnes', 'Buyer’s total CBAM imports (t per year)', 'Under 50 t the buyer is exempt')}
+      <Card title={t('carbon')}>
+        <div className="form-grid">
+          {num('chargeableIntensity', 'chargeable', assessment ? t('fromReport') : t('buildFirst'))}
+          {num('euEtsPriceEur', 'euPrice')}
+          {num('originCarbonPriceEur', 'indiaPrice')}
+          {num('eurInr', 'fx')}
+          {num('buyerAnnualTonnes', 'buyerImports', t('buyerHint'))}
           <SelectField
-            label="Who absorbs the carbon charge?"
+            label={t('whoCarbon')}
             value={deal.carbonBorneBy}
-            options={PAYER_OPTIONS}
+            options={payerOptions}
             onChange={(v) => set('carbonBorneBy', v)}
           />
         </div>
@@ -120,66 +120,65 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
       <div aria-live="polite">
         {!result ? (
           <p className="alert" role="status">
-            Fix the highlighted fields to see the deal.
+            {t('fixDeal')}
           </p>
         ) : (
-          <Card title="Deal result">
+          <Card title={t('dealResult')}>
             <div className="kpis">
-              <div className="kpi">
-                <span className="kpi-label">Profit</span>
-                <span className={`kpi-value ${result.profitInr < 0 ? 'negative' : ''}`}>
-                  {formatInr(result.profitInr)}
-                </span>
+              <div className={`kpi ${result.profitInr < 0 ? 'bad' : 'good'}`}>
+                <span className="kpi-label">{t('profit')}</span>
+                <span className="kpi-value">{formatInr(result.profitInr)}</span>
                 <span className="kpi-note">
-                  {formatNumber(result.marginPct)}% margin · {formatInr(result.profitPerTonneInr)}/t
+                  {t('marginNote', { m: formatNumber(result.marginPct), p: formatInr(result.profitPerTonneInr) })}
                 </span>
               </div>
               <div className="kpi">
-                <span className="kpi-label">Break-even price</span>
+                <span className="kpi-label">{t('breakEven')}</span>
                 <span className="kpi-value">
                   {result.breakEvenPriceInrPerTonne === null
-                    ? 'Not reachable'
+                    ? t('notReachable')
                     : formatInr(result.breakEvenPriceInrPerTonne)}
                 </span>
-                <span className="kpi-note">per tonne</span>
+                <span className="kpi-note">{t('perTonneShort')}</span>
               </div>
               <div className="kpi">
-                <span className="kpi-label">Price for {formatNumber(deal.targetMarginPct)}% margin</span>
+                <span className="kpi-label">{t('targetPrice', { m: formatNumber(deal.targetMarginPct) })}</span>
                 <span className="kpi-value">
-                  {result.targetPriceInrPerTonne === null ? 'Not reachable' : formatInr(result.targetPriceInrPerTonne)}
+                  {result.targetPriceInrPerTonne === null
+                    ? t('notReachable')
+                    : formatInr(result.targetPriceInrPerTonne)}
                 </span>
-                <span className="kpi-note">per tonne</span>
+                <span className="kpi-note">{t('perTonneShort')}</span>
               </div>
               <div className="kpi">
-                <span className="kpi-label">Buyer’s landed cost</span>
+                <span className="kpi-label">{t('landed')}</span>
                 <span className="kpi-value">{formatInr(result.buyerLandedInrPerTonne)}</span>
-                <span className="kpi-note">per tonne incl. charges they pay</span>
+                <span className="kpi-note">{t('landedNote')}</span>
               </div>
             </div>
             <div className="table-wrap">
               <table>
-                <caption className="visually-hidden">Revenue and costs for this shipment</caption>
+                <caption className="visually-hidden">{t('dealCaption')}</caption>
                 <tbody>
                   <tr>
-                    <th scope="row">Revenue</th>
+                    <th scope="row">{t('revenue')}</th>
                     <td>{formatInr(result.revenueInr)}</td>
                   </tr>
-                  {result.costs.map((line) => (
+                  {result.costs.map((line, i) => (
                     <tr key={line.label}>
-                      <th scope="row">− {line.label}</th>
+                      <th scope="row">− {t(COST_LABELS[i] ?? 'costOther')}</th>
                       <td>{formatInr(line.amountInr)}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <th scope="row">Profit</th>
+                    <th scope="row">{t('profit')}</th>
                     <td>{formatInr(result.profitInr)}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="muted">
-              Carbon border charge on this shipment: {formatInr(result.cbamCostInr)} (
-              {result.cbamStatus.replace(/_/g, ' ')}). Import duty: {formatInr(result.dutyInr)}.
+            <p className="muted small">
+              {t('dealNote', { c: formatInr(result.cbamCostInr), d: formatInr(result.dutyInr) })}
             </p>
           </Card>
         )}

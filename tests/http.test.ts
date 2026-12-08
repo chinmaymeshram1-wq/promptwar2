@@ -30,9 +30,26 @@ describe('handleWebRequest', () => {
     expect(((await res.json()) as { source: string }).source).toBe('fallback');
   });
 
-  it('routes extract and reports 503 without a key', async () => {
-    const res = await handleWebRequest(post({ text: 'We make 100 tonnes of steel a month.' }), 'extract', runtime());
-    expect(res.status).toBe(503);
+  it('routes extract to the rule-based reader without a key', async () => {
+    const res = await handleWebRequest(
+      post({ text: 'We produced 100 tonnes of steel and used 5,000 kWh.' }),
+      'extract',
+      runtime(),
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { source: string; fields: Record<string, unknown> };
+    expect(body.source).toBe('fallback');
+    expect(body.fields).toMatchObject({
+      outputTonnesPerMonth: 100,
+      electricityKwhPerMonth: 5000,
+      sector: 'iron_steel',
+    });
+  });
+
+  it('allows larger bodies only for uploads', async () => {
+    const big = { text: '', file: { mimeType: 'application/pdf', dataBase64: 'A'.repeat(20_000) } };
+    expect((await handleWebRequest(post(big), 'extract', runtime())).status).toBe(503);
+    expect((await handleWebRequest(post({ ...big, language: 'en' }), 'brief', runtime())).status).toBe(413);
   });
 
   it('rejects a declared oversized body without reading it', async () => {

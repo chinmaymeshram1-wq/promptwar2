@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { assess } from '../shared/assessment';
 import { ApiRequestError, postJson } from '../src/api';
-import { csvCell, passportCsv } from '../src/download';
-import { formatInr, formatInrShort, formatMonths } from '../src/format';
+import { formatInr, formatInrShort } from '../src/format';
 import { mergeExtracted, toFieldErrors } from '../src/hooks/useFacility';
-import { t } from '../src/i18n';
+import { translate } from '../src/i18n';
+import { actionLabelById, destinationLabel, fuelUnit, sectorLabel } from '../src/labels';
+import { createReportPdf, pdfFilename } from '../src/pdf';
+import { buildReport, englishBrief, pdfSafe } from '../src/report';
 import { clearDocuments, deleteDocument, loadDocuments, saveDocument } from '../src/vault';
 import { facility } from './fixtures';
 
@@ -65,18 +67,36 @@ describe('vault (My documents)', () => {
   });
 });
 
-describe('buyer data sheet', () => {
-  it('neutralises spreadsheet formula injection and escapes quotes', () => {
-    expect(csvCell('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
-    expect(csvCell('+1')).toBe(`"'+1"`);
-    expect(csvCell(0.5)).toBe('"0.5"');
+describe('buyer carbon report', () => {
+  const date = new Date('2026-12-08T00:00:00Z');
+
+  it('builds every section from calculator output', () => {
+    const report = buildReport(facility(), assess(facility()), undefined, date);
+    expect(report.reference).toMatch(/^CP-20261208-STEELFLA/);
+    expect(report.sections.map((s) => s.title)).toHaveLength(6);
+    expect(report.sections[1]!.paragraphs[0]).toContain('0.122 t CO2 per tonne');
+    expect(report.sections[2]!.table?.rows).toHaveLength(9);
+    expect(JSON.stringify(report)).not.toContain('₹');
   });
 
-  it('includes per-product intensities from the calculators', () => {
-    const csv = passportCsv(facility({ companyName: '@evil' }), assess(facility()), new Date('2026-12-08T00:00:00Z'));
-    expect(csv).toContain('"Total embedded emissions (t CO2/t product)","0.122"');
-    expect(csv).toContain(`"'@evil"`);
-    expect(csv.split('\r\n')).toHaveLength(11);
+  it('omits tables that do not apply and uses English even when the brief is Hindi', () => {
+    const input = facility({ destination: 'US', fuels: [], motors: [], electricityKwhPerMonth: 0 });
+    const report = buildReport(input, assess(input), undefined, date);
+    expect(report.sections[2]!.table).toBeUndefined();
+    expect(report.sections[3]!.table).toBeUndefined();
+    const hindi = { headline: 'हिंदी', reasoning: ['कदम'], priorities: [], caution: 'जाँच' };
+    expect(englishBrief(assess(facility()), hindi).headline).not.toMatch(/[\u0900-\u097F]/);
+    const english = { headline: 'Cut coal.', reasoning: ['Step.'], priorities: [], caution: 'Verify.' };
+    expect(englishBrief(assess(facility()), english)).toEqual(english);
+    expect(pdfSafe('₹1,000 − “x” ’y’')).toBe(`INR 1,000 - "x" 'y'`);
+  });
+
+  it('renders a multi-section PDF', async () => {
+    const doc = await createReportPdf(buildReport(facility(), assess(facility()), undefined, date));
+    expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(1);
+    expect(doc.output()).toContain('Product Carbon Report');
+    expect(pdfFilename('Forged Steel / Flanges!')).toBe('carbon-report-forged-steel-flanges.pdf');
+    expect(pdfFilename('***')).toBe('carbon-report-product.pdf');
   });
 });
 
@@ -86,14 +106,18 @@ describe('formatting and i18n', () => {
     expect(formatInrShort(250000)).toBe('₹2.5 L');
     expect(formatInrShort(-31_000_000)).toBe('-₹3.1 Cr');
     expect(formatInrShort(900)).toBe('₹900');
-    expect(formatMonths(null)).toBe('Does not pay back');
-    expect(formatMonths(0.4)).toBe('Under 1 month');
-    expect(formatMonths(11.6)).toBe('12 months');
   });
 
-  it('translates interface text', () => {
-    expect(t('navRules', 'en')).toBe('Rules');
-    expect(t('navRules', 'hi')).toBe('नियम');
+  it('translates interface text and domain labels, filling placeholders', () => {
+    expect(translate('en', 'navRules')).toBe('Rules & regulations');
+    expect(translate('hi', 'navRules')).toBe('नियम और विनियम');
+    expect(translate('en', 'stepOf', { n: 2 })).toBe('Step 2 of 3');
+    expect(translate('en', 'stepOf')).toBe('Step {n} of 3');
+    expect(sectorLabel('cement', 'hi')).toBe('सीमेंट');
+    expect(destinationLabel('EU', 'en')).toBe('European Union');
+    expect(fuelUnit('diesel', 'hi')).toBe('लीटर');
+    expect(actionLabelById('rooftop_solar', 'hi')).toBe('छत पर सोलर लगाएँ');
+    expect(actionLabelById('unknown', 'en')).toBe('unknown');
   });
 });
 

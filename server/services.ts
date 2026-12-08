@@ -5,6 +5,7 @@
  */
 import { assess } from '../shared/assessment.js';
 import { briefFacts, fallbackBrief } from '../shared/brief.js';
+import { readFacilityText } from '../shared/textReader.js';
 import {
   BriefSchema,
   EvidenceSchema,
@@ -17,7 +18,7 @@ import {
   type ExtractedFields,
   type TraceStep,
 } from '../shared/schemas.js';
-import { generateJson, type GeminiConfig, type ModelClient } from './gemini.js';
+import { generateJson, type GeminiConfig } from './gemini.js';
 import { BRIEF_SCHEMA, EXTRACT_INSTRUCTION, EXTRACT_SCHEMA, briefInstruction, wrapUntrusted } from './prompts.js';
 
 /** A failure whose message is safe to show users. */
@@ -70,64 +71,113 @@ const listOf = <T>(value: unknown, guard: (item: unknown) => T | null, max: numb
     .filter((item): item is T => item !== null)
     .slice(0, max);
 
-function requireClient(gemini: GeminiConfig): GeminiConfig & { client: ModelClient } {
-  if (!gemini.client) {
-    throw new ServiceError(
-      503,
-      'AI reading is not configured on this deployment. Fill the form or load a demo factory.',
-    );
-  }
-  return { ...gemini, client: gemini.client };
+const REQUIRED_MISSING = (fields: ExtractedFields) => REQUIRED_FIELDS.filter((key) => !(key in fields));
+
+function missingStep(fields: ExtractedFields): TraceStep {
+  const missing = REQUIRED_MISSING(fields);
+  return {
+    step: 'Check what is missing',
+    detail: missing.length ? `Not found: ${missing.join(', ')}` : 'All essential fields found',
+    ok: missing.length === 0,
+    durationMs: 0,
+  };
+}
+
+/** Rule-based answer for text when the model is unavailable, so the user is never left without a result. */
+function ruleBasedExtraction(
+  text: string,
+  reason: string,
+  base: Pick<ExtractResponse, 'trace' | 'usage'>,
+  latencyMs: number,
+): ExtractResponse {
+  const { fields, evidence } = readFacilityText(text);
+  return {
+    fields,
+    evidence,
+    questions: [],
+    source: 'fallback',
+    model: null,
+    latencyMs,
+    usage: base.usage,
+    trace: [
+      ...base.trace,
+      {
+        step: 'Rule-based reader',
+        detail: `${reason}; ${Object.keys(fields).length} field(s) read by pattern`,
+        ok: true,
+        durationMs: 0,
+      },
+      missingStep(fields),
+    ],
+  };
 }
 
 export async function extractFacility(request: ExtractRequest, ctx: ServiceContext): Promise<ExtractResponse> {
   const now = ctx.now ?? (() => performance.now());
   const started = now();
-  const config = requireClient(ctx.gemini);
   const trace: TraceStep[] = [
     {
       step: 'Isolate input',
-      detail: 'Text wrapped as untrusted data; instructions inside it are ignored',
+      detail: request.file
+        ? `Document (${request.file.mimeType}) and text treated as untrusted data`
+        : 'Text wrapped as untrusted data; instructions inside it are ignored',
       ok: true,
       durationMs: 0,
     },
   ];
+  const noUsage = { modelCalls: 0, totalTokens: 0 };
+
+  if (!ctx.gemini.client) {
+    if (request.file)
+      throw new ServiceError(503, 'Reading documents needs the AI service. Describe the bill in words instead.');
+    return ruleBasedExtraction(
+      request.text,
+      'AI not configured',
+      { trace, usage: noUsage },
+      Math.round(now() - started),
+    );
+  }
 
   const t0 = now();
   const result = await generateJson({
-    config,
+    config: { ...ctx.gemini, client: ctx.gemini.client },
     systemInstruction: EXTRACT_INSTRUCTION,
-    prompt: wrapUntrusted(request.text),
+    prompt: wrapUntrusted(request.text || 'Read the attached bill or production document.'),
+    file: request.file,
     responseSchema: EXTRACT_SCHEMA,
     accept: (value) => (isRecord(value) ? value : null),
     signal: ctx.signal,
     onError: ctx.onModelError,
   });
   trace.push({
-    step: 'Gemini reads the text',
-    detail: result.model ? `${result.model}, ${result.usage.totalTokens} tokens` : 'Model unavailable',
+    step: request.file ? 'Gemini reads the document' : 'Gemini reads the text',
+    detail: result.model ? `${result.model}, ${result.usage.totalTokens} tokens` : 'All models busy or unavailable',
     ok: result.value !== null,
     durationMs: Math.round(now() - t0),
   });
   if (!result.value) {
-    throw new ServiceError(502, 'The AI service is unavailable right now. Fill the form or load a demo factory.');
+    if (request.file || !request.text) {
+      throw new ServiceError(
+        502,
+        'The AI service is busy right now. Try again in a minute, or describe the bill in words.',
+      );
+    }
+    return ruleBasedExtraction(
+      request.text,
+      'Gemini unavailable',
+      { trace, usage: result.usage },
+      Math.round(now() - started),
+    );
   }
 
   const { fields, dropped } = sanitizeFields(result.value.fields);
-  const filled = Object.keys(fields);
   trace.push({
     step: 'Validate every value',
-    detail: `${filled.length} field(s) accepted${dropped.length ? `, rejected: ${dropped.join(', ')}` : ''}`,
+    detail: `${Object.keys(fields).length} field(s) accepted${dropped.length ? `, rejected: ${dropped.join(', ')}` : ''}`,
     ok: dropped.length === 0,
     durationMs: 0,
   });
-  const missing = REQUIRED_FIELDS.filter((key) => !(key in fields));
-  trace.push({
-    step: 'Check what is missing',
-    detail: missing.length ? `Not found in text: ${missing.join(', ')}` : 'All essential fields found',
-    ok: missing.length === 0,
-    durationMs: 0,
-  });
+  trace.push(missingStep(fields));
 
   return {
     fields,

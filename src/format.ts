@@ -13,6 +13,3 @@ export function formatInrShort(value: number): string {
   if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(1)} L`;
   return formatInr(value);
 }
-
-export const formatMonths = (months: number | null): string =>
-  months === null ? 'Does not pay back' : months < 1 ? 'Under 1 month' : `${formatNumber(Math.round(months))} months`;

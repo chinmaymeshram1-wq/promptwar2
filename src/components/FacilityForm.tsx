@@ -1,16 +1,10 @@
-import { DESTINATIONS, DESTINATION_LABELS, FUELS, FUEL_FACTORS, SECTORS, SECTOR_LABELS } from '../../shared/factors';
+import { DESTINATIONS, FUELS, SECTORS } from '../../shared/factors';
 import { IE_CLASSES } from '../../shared/motors';
 import { LIMITS, type FacilityInput, type FuelUse, type Motor } from '../../shared/schemas';
-import type { FieldErrors } from '../hooks/useFacility';
+import { ENTER_NUMBER, type FieldErrors } from '../hooks/useFacility';
+import { useI18n } from '../i18n';
+import { destinationLabel, fuelLabel, fuelUnit, sectorLabel } from '../labels';
 import { Card, NumberField, SelectField, TextField } from './Field';
-
-export const SECTOR_OPTIONS = SECTORS.map((value) => ({ value, label: SECTOR_LABELS[value] }));
-export const DESTINATION_OPTIONS = DESTINATIONS.map((value) => ({ value, label: DESTINATION_LABELS[value] }));
-const FUEL_OPTIONS = FUELS.map((value) => ({
-  value,
-  label: `${FUEL_FACTORS[value].label} (${FUEL_FACTORS[value].unit})`,
-}));
-const IE_OPTIONS = IE_CLASSES.map((value) => ({ value, label: value }));
 
 const NEW_MOTOR: Motor = {
   label: 'Motor',
@@ -20,6 +14,152 @@ const NEW_MOTOR: Motor = {
   loadFactor: 0.7,
   variableLoad: false,
 };
+const IE_OPTIONS = IE_CLASSES.map((value) => ({ value, label: value }));
+
+const replaceAt = <T,>(items: readonly T[], index: number, next: T): T[] =>
+  items.map((item, i) => (i === index ? next : item));
+
+/** Localised options and error text shared by the form sections. */
+function useFormText(errors: FieldErrors) {
+  const { t, language } = useI18n();
+  return {
+    t,
+    language,
+    sectorOptions: SECTORS.map((value) => ({ value, label: sectorLabel(value, language) })),
+    destinationOptions: DESTINATIONS.map((value) => ({ value, label: destinationLabel(value, language) })),
+    fuelOptions: FUELS.map((value) => ({
+      value,
+      label: `${fuelLabel(value, language)} (${fuelUnit(value, language)})`,
+    })),
+    error: (key: string): string | undefined => {
+      const message = errors[key];
+      if (!message) return undefined;
+      if (message === ENTER_NUMBER) return t('enterNumber');
+      return language === 'en' ? message : t('checkValue');
+    },
+  };
+}
+
+interface RowsProps<T> {
+  items: T[];
+  errors: FieldErrors;
+  onChange: (items: T[]) => void;
+}
+
+function FuelRows({ items, errors, onChange }: RowsProps<FuelUse>) {
+  const { t, language, fuelOptions, error } = useFormText(errors);
+  return (
+    <fieldset className="rows">
+      <legend>{t('fuels')}</legend>
+      {items.length === 0 && <p className="muted">{t('noFuels')}</p>}
+      {items.map((use, i) => (
+        <div className="row fuel-row" key={i}>
+          <SelectField
+            label={t('fuelN', { n: i + 1 })}
+            value={use.fuel}
+            options={fuelOptions}
+            onChange={(fuel) => onChange(replaceAt(items, i, { ...use, fuel }))}
+          />
+          <NumberField
+            label={t('quantity', { unit: fuelUnit(use.fuel, language) })}
+            value={use.quantityPerMonth}
+            error={error(`fuels.${i}.quantityPerMonth`)}
+            onChange={(quantityPerMonth) => onChange(replaceAt(items, i, { ...use, quantityPerMonth }))}
+          />
+          <button
+            type="button"
+            className="btn ghost row-remove"
+            aria-label={t('removeFuel', { n: i + 1 })}
+            onClick={() => onChange(items.filter((_, j) => j !== i))}
+          >
+            {t('remove')}
+          </button>
+        </div>
+      ))}
+      {items.length < LIMITS.maxFuels && (
+        <button
+          type="button"
+          className="btn ghost add"
+          onClick={() => onChange([...items, { fuel: 'diesel', quantityPerMonth: 0 }])}
+        >
+          {t('addFuel')}
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
+function MotorRows({ items, errors, onChange }: RowsProps<Motor>) {
+  const { t, error } = useFormText(errors);
+  return (
+    <fieldset className="rows">
+      <legend>{t('motors')}</legend>
+      {items.map((motor, i) => {
+        const set = (patch: Partial<Motor>) => onChange(replaceAt(items, i, { ...motor, ...patch }));
+        return (
+          <div className="row motor-row" key={i}>
+            <TextField
+              label={t('motorName', { n: i + 1 })}
+              value={motor.label}
+              error={error(`motors.${i}.label`)}
+              onChange={(label) => set({ label })}
+            />
+            <NumberField
+              label={t('ratedKw')}
+              value={motor.ratedKw}
+              error={error(`motors.${i}.ratedKw`)}
+              onChange={(ratedKw) => set({ ratedKw })}
+            />
+            <SelectField
+              label={t('ieClass')}
+              value={motor.ieClass}
+              options={IE_OPTIONS}
+              onChange={(ieClass) => set({ ieClass })}
+            />
+            <NumberField
+              label={t('hours')}
+              value={motor.hoursPerYear}
+              error={error(`motors.${i}.hoursPerYear`)}
+              onChange={(hoursPerYear) => set({ hoursPerYear })}
+            />
+            <NumberField
+              label={t('load')}
+              step="0.05"
+              value={motor.loadFactor}
+              error={error(`motors.${i}.loadFactor`)}
+              onChange={(loadFactor) => set({ loadFactor })}
+            />
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={motor.variableLoad}
+                onChange={(e) => set({ variableLoad: e.target.checked })}
+              />
+              {t('variable')}
+            </label>
+            <button
+              type="button"
+              className="btn ghost row-remove"
+              aria-label={t('removeMotor', { n: i + 1 })}
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+            >
+              {t('remove')}
+            </button>
+          </div>
+        );
+      })}
+      {items.length < LIMITS.maxMotors && (
+        <button
+          type="button"
+          className="btn ghost add"
+          onClick={() => onChange([...items, { ...NEW_MOTOR, label: `Motor ${items.length + 1}` }])}
+        >
+          {t('addMotor')}
+        </button>
+      )}
+    </fieldset>
+  );
+}
 
 interface Props {
   draft: FacilityInput;
@@ -27,192 +167,63 @@ interface Props {
   update: <K extends keyof FacilityInput>(key: K, value: FacilityInput[K]) => void;
 }
 
-function replaceAt<T>(items: readonly T[], index: number, next: T): T[] {
-  return items.map((item, i) => (i === index ? next : item));
-}
-
-function FuelRows({
-  fuels,
-  errors,
-  onChange,
-}: {
-  fuels: FuelUse[];
-  errors: FieldErrors;
-  onChange: (f: FuelUse[]) => void;
-}) {
+export function FacilityForm({ draft, errors, update }: Props) {
+  const { t, sectorOptions, destinationOptions, error } = useFormText(errors);
   return (
-    <fieldset className="rows">
-      <legend>Fuels burned on site (per month)</legend>
-      {fuels.length === 0 && <p className="muted">No fuels added. Electricity-only plants can leave this empty.</p>}
-      {fuels.map((use, i) => (
-        <div className="row" key={i}>
+    <>
+      <Card title={t('secProduct')}>
+        <div className="form-grid">
+          <TextField label={t('company')} value={draft.companyName} onChange={(v) => update('companyName', v)} />
+          <TextField
+            label={t('product')}
+            value={draft.productName}
+            error={error('productName')}
+            onChange={(v) => update('productName', v)}
+          />
           <SelectField
-            label={`Fuel ${i + 1}`}
-            value={use.fuel}
-            options={FUEL_OPTIONS}
-            onChange={(fuel) => onChange(replaceAt(fuels, i, { ...use, fuel }))}
+            label={t('sector')}
+            value={draft.sector}
+            options={sectorOptions}
+            onChange={(v) => update('sector', v)}
           />
           <NumberField
-            label={`Quantity per month (${FUEL_FACTORS[use.fuel].unit})`}
-            value={use.quantityPerMonth}
-            error={errors[`fuels.${i}.quantityPerMonth`]}
-            onChange={(quantityPerMonth) => onChange(replaceAt(fuels, i, { ...use, quantityPerMonth }))}
+            label={t('output')}
+            value={draft.outputTonnesPerMonth}
+            error={error('outputTonnesPerMonth')}
+            onChange={(v) => update('outputTonnesPerMonth', v)}
           />
-          <button
-            type="button"
-            className="btn ghost"
-            aria-label={`Remove fuel ${i + 1}`}
-            onClick={() => onChange(fuels.filter((_, j) => j !== i))}
-          >
-            Remove
-          </button>
         </div>
-      ))}
-      {fuels.length < LIMITS.maxFuels && (
-        <button
-          type="button"
-          className="btn ghost"
-          onClick={() => onChange([...fuels, { fuel: 'diesel', quantityPerMonth: 0 }])}
-        >
-          + Add fuel
-        </button>
-      )}
-    </fieldset>
-  );
-}
-
-function MotorRows({
-  motors,
-  errors,
-  onChange,
-}: {
-  motors: Motor[];
-  errors: FieldErrors;
-  onChange: (m: Motor[]) => void;
-}) {
-  return (
-    <fieldset className="rows">
-      <legend>Major motors (from the nameplate)</legend>
-      {motors.map((motor, i) => {
-        const set = (patch: Partial<Motor>) => onChange(replaceAt(motors, i, { ...motor, ...patch }));
-        return (
-          <div className="row motor-row" key={i}>
-            <TextField
-              label={`Motor ${i + 1} name`}
-              value={motor.label}
-              error={errors[`motors.${i}.label`]}
-              onChange={(label) => set({ label })}
-            />
-            <NumberField
-              label="Rated kW"
-              value={motor.ratedKw}
-              error={errors[`motors.${i}.ratedKw`]}
-              onChange={(ratedKw) => set({ ratedKw })}
-            />
-            <SelectField
-              label="IE class"
-              value={motor.ieClass}
-              options={IE_OPTIONS}
-              onChange={(ieClass) => set({ ieClass })}
-            />
-            <NumberField
-              label="Hours per year"
-              value={motor.hoursPerYear}
-              error={errors[`motors.${i}.hoursPerYear`]}
-              onChange={(hoursPerYear) => set({ hoursPerYear })}
-            />
-            <NumberField
-              label="Load (0.1–1)"
-              step="0.05"
-              value={motor.loadFactor}
-              error={errors[`motors.${i}.loadFactor`]}
-              onChange={(loadFactor) => set({ loadFactor })}
-            />
-            <div className="field checkbox">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={motor.variableLoad}
-                  onChange={(e) => set({ variableLoad: e.target.checked })}
-                />
-                Pump or fan with varying load
-              </label>
-            </div>
-            <button
-              type="button"
-              className="btn ghost"
-              aria-label={`Remove motor ${i + 1}`}
-              onClick={() => onChange(motors.filter((_, j) => j !== i))}
-            >
-              Remove
-            </button>
-          </div>
-        );
-      })}
-      {motors.length < LIMITS.maxMotors && (
-        <button
-          type="button"
-          className="btn ghost"
-          onClick={() => onChange([...motors, { ...NEW_MOTOR, label: `Motor ${motors.length + 1}` }])}
-        >
-          + Add motor
-        </button>
-      )}
-    </fieldset>
-  );
-}
-
-export function FacilityForm({ draft, errors, update }: Props) {
-  return (
-    <Card title="2. Check your factory data">
-      <p className="muted">Monthly figures from your bills and production log. Every number below is yours to edit.</p>
-      <div className="grid-3">
-        <TextField label="Company (optional)" value={draft.companyName} onChange={(v) => update('companyName', v)} />
-        <TextField
-          label="Product"
-          value={draft.productName}
-          error={errors.productName}
-          onChange={(v) => update('productName', v)}
-        />
-        <SelectField
-          label="Sector"
-          value={draft.sector}
-          options={SECTOR_OPTIONS}
-          onChange={(v) => update('sector', v)}
-        />
-        <NumberField
-          label="Output (tonnes per month)"
-          value={draft.outputTonnesPerMonth}
-          error={errors.outputTonnesPerMonth}
-          onChange={(v) => update('outputTonnesPerMonth', v)}
-        />
-        <NumberField
-          label="Grid electricity (kWh per month)"
-          value={draft.electricityKwhPerMonth}
-          error={errors.electricityKwhPerMonth}
-          onChange={(v) => update('electricityKwhPerMonth', v)}
-        />
-        <NumberField
-          label="Electricity tariff (₹ per kWh)"
-          value={draft.tariffInrPerKwh}
-          error={errors.tariffInrPerKwh}
-          onChange={(v) => update('tariffInrPerKwh', v)}
-        />
-        <SelectField
-          label="Main export market"
-          value={draft.destination}
-          options={DESTINATION_OPTIONS}
-          onChange={(v) => update('destination', v)}
-        />
-        <NumberField
-          label="Exports to that market (tonnes per year)"
-          value={draft.exportTonnesPerYear}
-          error={errors.exportTonnesPerYear}
-          onChange={(v) => update('exportTonnesPerYear', v)}
-        />
-      </div>
-      <FuelRows fuels={draft.fuels} errors={errors} onChange={(fuels) => update('fuels', fuels)} />
-      <MotorRows motors={draft.motors} errors={errors} onChange={(motors) => update('motors', motors)} />
-    </Card>
+      </Card>
+      <Card title={t('secEnergy')}>
+        <div className="form-grid">
+          <NumberField
+            label={t('electricity')}
+            value={draft.electricityKwhPerMonth}
+            error={error('electricityKwhPerMonth')}
+            onChange={(v) => update('electricityKwhPerMonth', v)}
+          />
+          <NumberField
+            label={t('tariff')}
+            value={draft.tariffInrPerKwh}
+            error={error('tariffInrPerKwh')}
+            onChange={(v) => update('tariffInrPerKwh', v)}
+          />
+          <SelectField
+            label={t('market')}
+            value={draft.destination}
+            options={destinationOptions}
+            onChange={(v) => update('destination', v)}
+          />
+          <NumberField
+            label={t('exportTonnes')}
+            value={draft.exportTonnesPerYear}
+            error={error('exportTonnesPerYear')}
+            onChange={(v) => update('exportTonnesPerYear', v)}
+          />
+        </div>
+        <FuelRows items={draft.fuels} errors={errors} onChange={(fuels) => update('fuels', fuels)} />
+        <MotorRows items={draft.motors} errors={errors} onChange={(motors) => update('motors', motors)} />
+      </Card>
+    </>
   );
 }

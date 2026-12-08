@@ -50,6 +50,8 @@ export interface JsonCall<T> {
   config: GeminiConfig & { client: ModelClient };
   systemInstruction: string;
   prompt: string;
+  /** Optional document (PDF or image) sent alongside the prompt. */
+  file?: { mimeType: string; dataBase64: string };
   responseSchema: Record<string, unknown>;
   /** Validates the parsed JSON; returning null moves on to the next model. */
   accept: (value: unknown) => T | null;
@@ -65,6 +67,11 @@ export interface JsonResult<T> {
   usage: TokenUsage;
 }
 
+const promptParts = (call: Pick<JsonCall<unknown>, 'prompt' | 'file'>) => [
+  ...(call.file ? [{ inlineData: { mimeType: call.file.mimeType, data: call.file.dataBase64 } }] : []),
+  { text: call.prompt },
+];
+
 const callSignal = (budget: AbortSignal | undefined, timeoutMs: number): AbortSignal =>
   budget ? AbortSignal.any([budget, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs);
 
@@ -76,7 +83,7 @@ export async function generateJson<T>(call: JsonCall<T>): Promise<JsonResult<T>>
     try {
       const response = await call.config.client.generateContent({
         model,
-        contents: [{ role: 'user', parts: [{ text: call.prompt }] }],
+        contents: [{ role: 'user', parts: promptParts(call) }],
         config: {
           systemInstruction: call.systemInstruction,
           responseMimeType: 'application/json',

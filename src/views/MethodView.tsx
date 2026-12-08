@@ -2,63 +2,59 @@ import { ASSUMPTIONS, CBAM_FREE_ALLOCATION, FUEL_FACTORS, FUELS, GRID_FACTOR } f
 import { MOTOR_SOURCE } from '../../shared/motors';
 import { Card } from '../components/Field';
 import { formatInr, formatNumber } from '../format';
+import { useI18n } from '../i18n';
+import { fuelLabel, fuelUnit } from '../labels';
 
 export function MethodView() {
+  const { t, language } = useI18n();
   return (
-    <div className="stack">
+    <div className="stack fade-in">
       <header className="page-head">
-        <h1>Method and sources</h1>
-        <p>This page is rendered from the same module the calculators use, so what you read is what the code does.</p>
+        <h1>{t('methodTitle')}</h1>
+        <p>{t('methodIntro')}</p>
       </header>
-      <Card title="Emission factors">
+      <Card title={t('factorsTitle')}>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th scope="col">Source</th>
-                <th scope="col">Factor</th>
-                <th scope="col">Reference</th>
+                <th scope="col">{t('colSource')}</th>
+                <th scope="col">{t('colFactor')}</th>
+                <th scope="col">{t('colRef')}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Grid electricity (India)</th>
+                <th scope="row">{t('gridRow')}</th>
                 <td>{GRID_FACTOR.kgCo2PerKwh} kg CO2/kWh</td>
                 <td>{GRID_FACTOR.source}</td>
               </tr>
               {FUELS.map((fuel) => (
                 <tr key={fuel}>
-                  <th scope="row">{FUEL_FACTORS[fuel].label}</th>
+                  <th scope="row">{fuelLabel(fuel, language)}</th>
                   <td>
-                    {formatNumber(FUEL_FACTORS[fuel].kgCo2PerUnit)} kg CO2/{FUEL_FACTORS[fuel].unit}
+                    {formatNumber(FUEL_FACTORS[fuel].kgCo2PerUnit)} kg CO2/{fuelUnit(fuel, language)}
                   </td>
                   <td>{FUEL_FACTORS[fuel].source}</td>
                 </tr>
               ))}
               <tr>
-                <th scope="row">Motor efficiency</th>
-                <td>By IE class and size</td>
+                <th scope="row">{t('motorRow')}</th>
+                <td>{t('byClass')}</td>
                 <td>{MOTOR_SOURCE}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </Card>
-      <Card title="How the carbon border charge is estimated">
-        <p>
-          Charge = tonnes exported × chargeable t CO2 per tonne × phase-in share × (EU carbon price − carbon price paid
-          in India) × exchange rate. For iron & steel, aluminium and hydrogen only direct emissions are chargeable; for
-          cement and fertilisers electricity emissions count too.
-        </p>
-        <p className="muted">
-          Simplification: the official method deducts free allocation using EU product benchmarks, so real certificates
-          can be lower. Treat results as decision support, not a CBAM declaration.
-        </p>
+      <Card title={t('cbamHowTitle')}>
+        <p>{t('cbamHow')}</p>
+        <p className="muted">{t('cbamSimplification')}</p>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th scope="col">Year</th>
+                <th scope="col">{t('yearRow')}</th>
                 {Object.keys(CBAM_FREE_ALLOCATION).map((year) => (
                   <th scope="col" key={year}>
                     {year}
@@ -68,7 +64,7 @@ export function MethodView() {
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Share charged</th>
+                <th scope="row">{t('shareRow')}</th>
                 {Object.entries(CBAM_FREE_ALLOCATION).map(([year, free]) => (
                   <td key={year}>{formatNumber((1 - free) * 100)}%</td>
                 ))}
@@ -77,29 +73,28 @@ export function MethodView() {
           </table>
         </div>
       </Card>
-      <Card title="Default assumptions (editable where shown)">
-        <ul>
-          <li>Electricity tariff: {formatInr(ASSUMPTIONS.electricityTariffInrPerKwh)}/kWh</li>
+      <Card title={t('assumptionsTitle')}>
+        <ul className="plain">
           <li>
-            EU carbon price: €{ASSUMPTIONS.euEtsPriceEur}/t CO2 · exchange rate ₹{ASSUMPTIONS.eurInr}/€
+            {t('tariff')}: {formatInr(ASSUMPTIONS.electricityTariffInrPerKwh)}
           </li>
           <li>
-            IE3 motor: {formatInr(ASSUMPTIONS.ie3MotorCostInrPerKw)}/kW · VFD: {formatInr(ASSUMPTIONS.vfdCostInrPerKw)}
-            /kW saving {ASSUMPTIONS.vfdSavingShare * 100}%
+            {t('euPrice')}: €{ASSUMPTIONS.euEtsPriceEur} · {t('fx')}: ₹{ASSUMPTIONS.eurInr}
           </li>
           <li>
-            Rooftop solar: {formatInr(ASSUMPTIONS.solarCostInrPerKwp)}/kWp, {ASSUMPTIONS.solarKwhPerKwpYear}{' '}
-            kWh/kWp/year, sized to {ASSUMPTIONS.solarTargetShare * 100}% of grid use
+            IE3: {formatInr(ASSUMPTIONS.ie3MotorCostInrPerKw)}/kW · VFD: {formatInr(ASSUMPTIONS.vfdCostInrPerKw)}/kW (
+            {ASSUMPTIONS.vfdSavingShare * 100}%)
           </li>
           <li>
-            Coal to gas: {ASSUMPTIONS.gasEfficiencyGain * 100}% efficiency gain, conversion{' '}
-            {formatInr(ASSUMPTIONS.coalToGasConversionCostInrPerGj)} per GJ/year
+            Solar: {formatInr(ASSUMPTIONS.solarCostInrPerKwp)}/kWp · {ASSUMPTIONS.solarKwhPerKwpYear} kWh/kWp/yr ·{' '}
+            {ASSUMPTIONS.solarTargetShare * 100}%
+          </li>
+          <li>
+            Coal → gas: +{ASSUMPTIONS.gasEfficiencyGain * 100}% ·{' '}
+            {formatInr(ASSUMPTIONS.coalToGasConversionCostInrPerGj)}/GJ
           </li>
         </ul>
-        <p className="muted">
-          Results are estimates from published average factors, not third-party verified figures. AI never produces a
-          number: it reads your text into fields you review, and explains figures the calculators produced.
-        </p>
+        <p className="muted">{t('aiPolicy')}</p>
       </Card>
     </div>
   );

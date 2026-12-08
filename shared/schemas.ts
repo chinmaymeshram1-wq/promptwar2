@@ -73,9 +73,27 @@ export type Language = (typeof LANGUAGES)[number];
 
 /* ---------- API contracts ---------- */
 
-export const ExtractRequestSchema = z.object({
-  text: z.string().trim().min(20, 'Describe your factory in at least 20 characters.').max(LIMITS.textMaxChars),
-});
+export const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'] as const;
+/** About 3 MB of file once base64-encoded; keeps requests under the 4.5 MB serverless body limit. */
+export const MAX_FILE_BASE64_CHARS = 4_000_000;
+
+export const ExtractRequestSchema = z
+  .object({
+    text: z.string().trim().max(LIMITS.textMaxChars).default(''),
+    file: z
+      .object({
+        mimeType: z.enum(FILE_TYPES, 'Upload a PDF, PNG, JPG or WEBP file.'),
+        dataBase64: z
+          .string()
+          .min(1)
+          .max(MAX_FILE_BASE64_CHARS, 'File is too large (max 3 MB).')
+          .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'File data is not valid base64.'),
+      })
+      .optional(),
+  })
+  .refine((body) => body.file !== undefined || body.text.length >= 20, {
+    message: 'Upload a bill or describe your factory in at least 20 characters.',
+  });
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 
 /** What Gemini may return. Every field is optional: missing data is reported, never guessed. */
@@ -131,6 +149,7 @@ export interface TraceStep {
 }
 
 export interface AiMeta {
+  /** gemini: model answer; fallback: rule-based answer because the model was unavailable. */
   source: 'gemini' | 'fallback';
   model: string | null;
   latencyMs: number;

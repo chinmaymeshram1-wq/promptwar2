@@ -1,84 +1,78 @@
 import { useMemo, useState } from 'react';
-import { DESTINATIONS, DESTINATION_LABELS, type Destination, type Sector } from '../../shared/factors';
+import { DESTINATIONS, SECTORS, type Destination, type Sector } from '../../shared/factors';
 import { matchRules, RULES_REVIEWED, STATUS_LABELS } from '../../shared/rules';
-import type { Language } from '../../shared/schemas';
 import { Card, SelectField } from '../components/Field';
-import { SECTOR_OPTIONS } from '../components/FacilityForm';
-import { t } from '../i18n';
+import { useI18n } from '../i18n';
+import { destinationLabel, sectorLabel } from '../labels';
 
-interface Props {
-  language: Language;
+export function RulesView({
+  initialSector,
+  initialDestination,
+}: {
   initialSector: Sector;
   initialDestination: Destination;
-}
-
-export function RulesView({ language, initialSector, initialDestination }: Props) {
+}) {
+  const { t, language } = useI18n();
   const [sector, setSector] = useState<Sector>(initialSector);
   const [destinations, setDestinations] = useState<Destination[]>([initialDestination]);
   const [listedBuyer, setListedBuyer] = useState(false);
   const rules = useMemo(() => matchRules({ sector, destinations, listedBuyer }), [sector, destinations, listedBuyer]);
-
   const toggle = (d: Destination) =>
     setDestinations((current) => (current.includes(d) ? current.filter((x) => x !== d) : [...current, d]));
 
   return (
-    <div className="stack" lang={language}>
+    <div className="stack fade-in">
       <header className="page-head">
-        <h1>{t('rulesTitle', language)}</h1>
-        <p>{t('rulesIntro', language)}</p>
+        <h1>{t('rulesTitle')}</h1>
+        <p>{t('rulesIntro')}</p>
       </header>
-      <Card title={language === 'en' ? 'Your company' : 'आपकी कंपनी'}>
-        <div className="grid-3">
+      <Card title={t('yourCompany')}>
+        <div className="form-grid">
           <SelectField
-            label={language === 'en' ? 'Sector' : 'क्षेत्र'}
+            label={t('sector')}
             value={sector}
-            options={SECTOR_OPTIONS}
+            options={SECTORS.map((value) => ({ value, label: sectorLabel(value, language) }))}
             onChange={setSector}
           />
           <fieldset className="checks">
-            <legend>{language === 'en' ? 'Markets you sell to' : 'आप किन बाज़ारों में बेचते हैं'}</legend>
+            <legend>{t('markets')}</legend>
             {DESTINATIONS.map((d) => (
-              <label key={d}>
+              <label key={d} className="check">
                 <input type="checkbox" checked={destinations.includes(d)} onChange={() => toggle(d)} />
-                {DESTINATION_LABELS[d]}
+                {destinationLabel(d, language)}
               </label>
             ))}
           </fieldset>
-          <div className="field checkbox">
-            <label>
-              <input type="checkbox" checked={listedBuyer} onChange={(e) => setListedBuyer(e.target.checked)} />
-              {language === 'en'
-                ? 'I supply a large listed Indian company'
-                : 'मैं किसी बड़ी सूचीबद्ध भारतीय कंपनी को आपूर्ति करता हूँ'}
-            </label>
-          </div>
+          <label className="check">
+            <input type="checkbox" checked={listedBuyer} onChange={(e) => setListedBuyer(e.target.checked)} />
+            {t('listedBuyer')}
+          </label>
         </div>
       </Card>
-
       <p className="muted" aria-live="polite">
-        {rules.length} {language === 'en' ? 'rule(s) apply' : 'नियम लागू'} · {t('reviewed', language)} {RULES_REVIEWED}
+        {t('rulesCount', { n: rules.length })} · {t('reviewed')} {RULES_REVIEWED}
       </p>
-      {rules.length === 0 && <p className="alert">{t('noRules', language)}</p>}
+      {rules.length === 0 && <p className="alert">{t('noRules')}</p>}
       <ul className="rules">
         {rules.map((rule) => (
-          <li key={rule.id} className="rule card">
+          <li key={rule.id} className="card rule">
             <div className="rule-head">
               <span className={`badge ${rule.status}`}>{STATUS_LABELS[rule.status][language]}</span>
               <span className="badge neutral">{rule.jurisdiction}</span>
               <span className="muted">
-                {t('effective', language)}: {rule.effective}
+                {t('effective')}: {rule.effective}
               </span>
             </div>
             <h2>{rule.title[language]}</h2>
             <p>{rule.summary[language]}</p>
-            <p>
-              <strong>{t('whatToDo', language)}:</strong> {rule.action[language]}
+            <p className="todo">
+              <strong>{t('whatToDo')}:</strong> {rule.action[language]}
             </p>
-            <p className="muted">
-              {t('source', language)}:{' '}
+            <p className="muted small">
+              {t('source')}:{' '}
               <a href={rule.source.url} target="_blank" rel="noopener noreferrer">
                 {rule.source.label}
-                <span className="visually-hidden"> (opens in a new tab)</span>
+                <span className="visually-hidden"> {t('newTab')}</span>
               </a>
             </p>
           </li>

@@ -6,7 +6,7 @@
 
 **Live app:** _added after deployment_ · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
 
-![Tests](https://img.shields.io/badge/tests-105%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-118%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25%20lines-brightgreen)
 ![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-brightgreen)
 ![Gemini](https://img.shields.io/badge/Google-Gemini%20API-4285F4)
@@ -43,17 +43,24 @@ Secondary users: export managers pricing a deal, and suppliers to large listed I
 
 ## The solution
 
-| Feature                            | What it does                                                                                                                                                                                                      |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AI reader**                      | Paste a description or bill text (English or Hinglish). Gemini fills the form and shows an **exact quote** for every value, lists what is missing, and asks questions. You review before anything is calculated.  |
-| **Carbon passport**                | Direct (fuel) and indirect (grid) emissions **per tonne of product**, CBAM-chargeable emissions for your sector, and annual factory CO2.                                                                          |
-| **CBAM outlook 2026–2034**         | Your yearly carbon border cost as the charge phases in from 2.5% to 100%.                                                                                                                                         |
-| **Cuts that pay back**             | IE3 motor upgrades, variable-speed drives, rooftop solar and coal-to-gas, each with investment, energy saving, **CBAM saving**, CO2 cut and payback in months.                                                    |
-| **AI reasoning (English / हिंदी)**  | Gemini explains the computed figures step by step and picks priorities. It can only quote numbers the calculators produced, and every step of how the answer was produced is shown.                               |
-| **Deal profit calculator**         | Destination, quantity, price, freight, duty and the carbon charge go in. Out come profit, margin, **break-even price** and the **price that protects your target margin**, depending on who pays duty and carbon. |
-| **Rules library (English / हिंदी)** | EU CBAM, UK CBAM (2027), India CCTS, SEBI BRSR value chain, US status and ISO 14067, **filtered to the rules that apply to your sector, markets and buyers**, each with what to do and an official source.        |
-| **My documents**                   | Save passports (with the AI brief) in your browser only. Open, export as JSON or delete. Nothing is uploaded.                                                                                                     |
-| **Buyer data sheet**               | One-click CSV with per-product intensities to send to an EU buyer.                                                                                                                                                |
+| Feature                                  | What it does                                                                                                                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature                                  | What it does                                                                                                                                                                            |
+| ---                                      | ---                                                                                                                                                                                     |
+| **3-step guided flow**                   | **1. Add data → 2. Review → 3. Report**, with a progress stepper, so a first-time user is never lost.                                                                                   |
+| **Upload a bill (PDF / photo)**          | Electricity bill, fuel invoice or production log, up to 3 MB. Gemini reads the document and fills the form with an **exact quote for every value**.                                     |
+| **Describe in words**                    | English or Hinglish text. If Gemini is busy or unavailable, a tested **rule-based reader** extracts the same figures, so text input always works.                                       |
+| **Demo factories / manual entry**        | Three realistic demo plants (steel, aluminium, textile), or an empty form.                                                                                                              |
+| **Review before compute**                | Every extracted value is editable; required numbers are validated with clear messages before the report is generated.                                                                   |
+| **Carbon report**                        | Direct and indirect emissions **per tonne of product**, CBAM-chargeable emissions for the sector, and annual CO2.                                                                       |
+| **CBAM outlook 2026–2034**               | The yearly carbon border cost on your exports as the charge phases in from 2.5% to 100%.                                                                                                |
+| **Cuts that pay back**                   | IE3 motors, variable-speed drives, rooftop solar and coal-to-gas, each with investment, energy saving, **CBAM saving**, CO2 cut and payback.                                            |
+| **AI suggestions (English / हिंदी)**      | Requested automatically on the report: Gemini explains the computed figures step by step and sets priorities, with a visible "how this answer was produced" trace.                      |
+| **PDF carbon report for EU buyers**      | One click produces a multi-section English PDF (supplier, emissions per tonne, sources, CBAM outlook, reduction plan, summary, method), ready to attach to an order.                    |
+| **Deal profit calculator**               | Profit, margin, **break-even price** and the **price that protects a target margin** after freight, duty and the carbon charge, depending on who pays each.                             |
+| **Rules & regulations (English / हिंदी)** | EU CBAM, UK CBAM (2027), India CCTS, SEBI BRSR value chain, US status and ISO 14067, **filtered to the rules that apply to your company**, each with what to do and an official source. |
+| **My documents**                         | Saved reports stay in the browser only; download any of them as a **PDF**, open, back up as JSON, or delete.                                                                            |
+| **Whole interface in Hindi**             | One switch translates every screen, label, error message and the AI output.                                                                                                             |
 
 ## Approach and logic
 
@@ -102,23 +109,22 @@ flowchart LR
 
 ## Technology stack
 
-| Layer      | Technology                                                                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend   | React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Vite 8, plain CSS with light and dark themes                                                                |
-| AI         | **Google Gemini API** (`@google/genai`): JSON mode with response schemas, system instructions, safety settings, a **three-model fallback chain** and per-call timeouts |
-| Validation | Zod 4 on every boundary: form, API bodies, AI output and browser storage                                                                                               |
-| Backend    | Vercel Functions (`api/extract`, `api/brief`) sharing one framework-agnostic handler                                                                                   |
-| Quality    | Vitest + Testing Library + axe-core, type-aware ESLint, knip (dead code), Prettier, GitHub Actions CI                                                                  |
+| Layer      | Technology                                                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend   | React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Vite 8, plain CSS (monochrome ERP theme, subtle motion that respects reduced-motion), jsPDF loaded on demand |
+| AI         | **Google Gemini API** (`@google/genai`): JSON mode with response schemas, system instructions, safety settings, a **three-model fallback chain** and per-call timeouts  |
+| Validation | Zod 4 on every boundary: form, API bodies, AI output and browser storage                                                                                                |
+| Backend    | Vercel Functions (`api/extract`, `api/brief`) sharing one framework-agnostic handler                                                                                    |
+| Quality    | Vitest + Testing Library + axe-core, type-aware ESLint, knip (dead code), Prettier, GitHub Actions CI                                                                   |
 
 ## How it works (usage)
 
-1. Open the app. A demo forging unit is pre-loaded, or pick another demo factory.
-2. **Optional:** type or paste a description and choose **Read with AI**. Check the quotes and choose **Apply**.
-3. Review or edit the form: product, output, electricity, fuels, motors, export market and tonnes.
-4. Read your passport: emissions per tonne, CBAM outlook and the ranked cuts.
-5. Choose **Explain with AI** (switch to **हिंदी** at the top for Hindi).
-6. **Save to My documents** or **Download buyer data sheet (CSV)**.
-7. Open **Deal profit** to price a shipment, and **Rules** to see the regulations that apply to you.
+1. **Step 1, Add data:** upload a bill (PDF or photo), describe last month in words, pick a demo factory, or open an empty form.
+2. **Step 2, Review:** check the values (each AI value shows the quote it came from) and fix anything highlighted. Choose **Generate report**.
+3. **Step 3, Report:** read emissions per tonne, the CBAM outlook, the ranked cuts and the AI suggestions (generated automatically).
+4. **Download PDF report** to send to your EU buyer, or **Save to My documents**.
+5. Use **Deal profit** to price a shipment, and **Rules & regulations** to see what applies to you.
+6. Switch to **हिंदी** in the sidebar at any time: the whole interface and the AI suggestions change language.
 
 ## Security and responsible AI
 
@@ -131,22 +137,23 @@ flowchart LR
 - **Safe errors:** generic messages with a request id. Stack traces and upstream errors are logged server-side only.
 - **Security headers** ([`vercel.json`](vercel.json)): CSP without `unsafe-inline`, HSTS, `nosniff`, `X-Frame-Options: DENY`,
   Referrer-Policy, Permissions-Policy and COOP.
-- **CSV export** neutralises spreadsheet formula injection (`=`, `+`, `-`, `@`).
+- **Uploads** are type-checked (PDF, PNG, JPG, WEBP), size-capped at 3 MB, base64-validated, sent once to Gemini and never stored. Only the extract endpoint accepts large bodies.
 - **Privacy:** saved documents stay in the browser (re-validated on load). Users are told not to paste personal data.
 - **Honesty:** results are labelled as estimates from published averages, not a verified CBAM declaration.
 
 ## Testing
 
-`npm run coverage` runs **105 tests in 14 files**, with **97.3% statements, 97.6% lines, 94.7% functions and 88.4% branches**
+`npm run coverage` runs **118 tests in 15 files**, with **97.1% statements, 97.6% lines, 94.4% functions and 89.8% branches**
 (CI fails below 85/75/85/85).
 
-| Area                            | What is covered                                                                                                                                                                                          |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Calculators                     | Footprint maths, CBAM schedule, status and de minimis, origin-price deduction, reductions per sector, deal profit, and a round-trip check that the "target price" really produces the target margin      |
-| Validation                      | NaN, Infinity, negatives, oversize, unknown enums, too many rows, unsupported languages                                                                                                                  |
-| AI layer (scripted fake Gemini) | Model fallback on errors, invalid JSON and wrong-shaped JSON; per-field sanitising; prompt delimiter spoofing; brief limited to computed facts; unknown action ids dropped; rule-based fallback in Hindi |
-| HTTP                            | 405 / 403 / 415 / 413 / 400 / 429 paths, cache hits, safe vs hidden errors, security headers, oversized `Content-Length`                                                                                 |
-| UI (jsdom)                      | Every screen, AI read → apply flow, AI errors, Hindi brief, save → open documents, deal edits, rule filtering, CSV download, plus **axe accessibility checks** on each screen                            |
+| Area                            | What is covered                                                                                                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calculators                     | Footprint maths, CBAM schedule, status and de minimis, origin-price deduction, reductions per sector, deal profit, and a round-trip check that the "target price" really produces the target margin                                                                             |
+| Validation                      | NaN, Infinity, negatives, oversize, unknown enums, too many rows, unsupported languages                                                                                                                                                                                         |
+| AI layer (scripted fake Gemini) | Model fallback on errors, invalid JSON and wrong-shaped JSON; per-field sanitising; prompt delimiter spoofing; brief limited to computed facts; unknown action ids dropped; rule-based fallback in Hindi; inline PDF upload to Gemini; rule-based reader when every model fails |
+| HTTP                            | 405 / 403 / 415 / 413 / 400 / 429 paths, cache hits, safe vs hidden errors, security headers, oversized `Content-Length`                                                                                                                                                        |
+| UI (jsdom)                      | The 3-step flow from demo, text and PDF upload; file type and size rejection; AI errors and retry; the whole interface in Hindi; PDF download; save → open documents; deal edits; rule filtering; **axe accessibility checks** on every screen                                  |
+| Rule-based reader and PDF       | Pattern extraction with evidence quotes; report content built from calculator output; PDF rendering with PDF-safe text                                                                                                                                                          |
 
 ## Running locally
 
@@ -182,9 +189,11 @@ shared/                   Pure, deterministic and fully tested
   factors.ts, motors.ts   Emission factors, CBAM scope and phase-in, IEC motor efficiencies, with sources
   footprint.ts, cbam.ts, reductions.ts, deal.ts, assessment.ts, brief.ts
   rules.ts                Bilingual rules library and matching
+  textReader.ts           Rule-based reader used when Gemini is unavailable
   schemas.ts              Zod schemas for every boundary
-src/                      React app: views/, components/, hooks/, vault (My documents), CSV export, i18n
-tests/                    105 unit, integration and accessibility tests
+src/                      React app: views/ (report steps, deal, rules, documents, method), components/, hooks/,
+                          i18n (English/Hindi), report.ts + pdf.ts (buyer PDF), vault (My documents)
+tests/                    118 unit, integration and accessibility tests
 ```
 
 ## Assumptions and limitations

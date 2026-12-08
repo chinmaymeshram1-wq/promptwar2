@@ -4,12 +4,15 @@ import { FacilityInputSchema, type ExtractedFields, type FacilityInput } from '.
 
 export type FieldErrors = Record<string, string>;
 
+/** Marker message for empty or non-numeric inputs, translated by the form. */
+export const ENTER_NUMBER = 'Enter a number';
+
 /** Flattens Zod issues to `path -> message`, keeping the first message per field. */
 export function toFieldErrors(issues: readonly { path: PropertyKey[]; message: string }[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of issues) {
     const key = issue.path.map(String).join('.');
-    errors[key] ??= /expected number/i.test(issue.message) ? 'Enter a number' : issue.message;
+    errors[key] ??= /expected number/i.test(issue.message) ? ENTER_NUMBER : issue.message;
   }
   return errors;
 }

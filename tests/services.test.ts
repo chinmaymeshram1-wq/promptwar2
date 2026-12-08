@@ -61,6 +61,7 @@ describe('extractFacility', () => {
   it('keeps valid fields, drops invalid ones and reports what is missing', async () => {
     const client = fakeClient({ text: JSON.stringify(extraction) });
     const res = await extractFacility({ text: 'factory text' }, { gemini: gemini(client) });
+    expect(res.source).toBe('gemini');
     expect(res.fields).toEqual({ productName: 'Flanges', sector: 'iron_steel', outputTonnesPerMonth: 380 });
     expect(res.evidence).toHaveLength(1);
     expect(res.questions).toEqual(['Which country do you export to?']);
@@ -71,10 +72,38 @@ describe('extractFacility', () => {
     ]);
   });
 
-  it('answers 503 when AI is not configured and 502 when every model fails', async () => {
-    await expect(extractFacility({ text: 't' }, { gemini: gemini(null) })).rejects.toMatchObject({ status: 503 });
+  const text = 'Last month we produced 380 tonnes, used 295,000 kWh and burned 35 tonnes of coal.';
+  const pdf = { mimeType: 'application/pdf' as const, dataBase64: 'JVBERi0=' };
+
+  it('falls back to the rule-based reader for text when AI is off or every model fails', async () => {
+    const off = await extractFacility({ text }, { gemini: gemini(null) });
+    expect(off).toMatchObject({
+      source: 'fallback',
+      fields: { outputTonnesPerMonth: 380, electricityKwhPerMonth: 295000 },
+    });
+    const failing = fakeClient(new Error('503'), new Error('503'));
+    const busy = await extractFacility({ text }, { gemini: gemini(failing) });
+    expect(busy.source).toBe('fallback');
+    expect(busy.trace.map((s) => s.step)).toContain('Rule-based reader');
+  });
+
+  it('needs the AI for documents: 503 when off, 502 when every model fails', async () => {
+    await expect(extractFacility({ text: '', file: pdf }, { gemini: gemini(null) })).rejects.toMatchObject({
+      status: 503,
+    });
     const failing = fakeClient(new Error('down'), new Error('down'));
-    await expect(extractFacility({ text: 't' }, { gemini: gemini(failing) })).rejects.toBeInstanceOf(ServiceError);
+    await expect(extractFacility({ text: '', file: pdf }, { gemini: gemini(failing) })).rejects.toBeInstanceOf(
+      ServiceError,
+    );
+  });
+
+  it('sends an uploaded document to Gemini as inline data before the prompt', async () => {
+    const client = fakeClient({ text: JSON.stringify(extraction) });
+    const res = await extractFacility({ text: '', file: pdf }, { gemini: gemini(client) });
+    expect(res.source).toBe('gemini');
+    const parts = (client.generateContent.mock.calls[0]![0].contents as { parts: unknown[] }[])[0]!.parts;
+    expect(parts[0]).toEqual({ inlineData: { mimeType: 'application/pdf', data: 'JVBERi0=' } });
+    expect(res.trace[1]!.step).toBe('Gemini reads the document');
   });
 
   it('ignores non-object output', () => {

@@ -10,7 +10,7 @@ import {
 } from '../shared/schemas.js';
 import { TtlCache } from './cache.js';
 import { createGeminiFromEnv, type GeminiConfig } from './gemini.js';
-import { handleEndpoint, MAX_BODY_BYTES } from './handler.js';
+import { handleEndpoint, MAX_BODY_BYTES, MAX_UPLOAD_BODY_BYTES } from './handler.js';
 import { RateLimiter } from './rateLimit.js';
 import { explainAssessment, extractFacility } from './services.js';
 
@@ -60,9 +60,10 @@ export async function handleWebRequest(
   route: ApiRoute,
   rt: Runtime = getRuntime(),
 ): Promise<Response> {
+  const maxBytes = route === 'extract' ? MAX_UPLOAD_BODY_BYTES : MAX_BODY_BYTES;
   const declaredLength = Number(request.headers.get('content-length') ?? 0);
   // Do not read an oversized body at all; the handler answers 413.
-  const rawBody = declaredLength > MAX_BODY_BYTES ? 'x'.repeat(MAX_BODY_BYTES + 1) : await request.text();
+  const rawBody = declaredLength > maxBytes ? 'x'.repeat(maxBytes + 1) : await request.text();
   const requestId = request.headers.get('x-vercel-id') ?? randomUUID();
   const req = {
     method: request.method,
@@ -82,6 +83,7 @@ export async function handleWebRequest(
           {
             name: 'extract',
             schema: ExtractRequestSchema,
+            maxBytes: MAX_UPLOAD_BODY_BYTES,
             run: (body) => extractFacility(body, context(rt, requestId)),
           },
           { ...base, cache: rt.extractCache },

@@ -1,83 +1,96 @@
 import { useState } from 'react';
 import { assess } from '../../shared/assessment';
-import { SECTOR_LABELS } from '../../shared/factors';
 import type { FacilityInput } from '../../shared/schemas';
 import { downloadText } from '../download';
 import { formatNumber } from '../format';
+import { useI18n } from '../i18n';
+import { sectorLabel } from '../labels';
+import { downloadReportPdf, pdfFilename } from '../pdf';
+import { buildReport } from '../report';
 import { clearDocuments, deleteDocument, loadDocuments, type SavedDocument } from '../vault';
 
 export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => void }) {
+  const { t, language } = useI18n();
   const [documents, setDocuments] = useState<SavedDocument[]>(() => loadDocuments());
 
+  const pdf = (doc: SavedDocument) =>
+    void downloadReportPdf(
+      buildReport(doc.input, assess(doc.input), doc.brief, new Date(doc.savedAt)),
+      pdfFilename(doc.name),
+    );
+
   return (
-    <div className="stack">
+    <div className="stack fade-in">
       <header className="page-head">
-        <h1>My documents</h1>
-        <p>
-          Saved passports live only in this browser. Nothing is uploaded or shared. Export a backup before clearing your
-          browser data.
-        </p>
+        <h1>{t('docsTitle')}</h1>
+        <p>{t('docsIntro')}</p>
       </header>
       <div className="actions">
         <button
           type="button"
           className="btn"
           disabled={documents.length === 0}
-          onClick={() =>
-            downloadText('carbonpassport-documents.json', JSON.stringify(documents, null, 2), 'application/json')
-          }
+          onClick={() => downloadText('carbonpassport-documents.json', JSON.stringify(documents, null, 2))}
         >
-          Export all (JSON)
+          {t('exportAll')}
         </button>
         <button
           type="button"
           className="btn danger"
           disabled={documents.length === 0}
           onClick={() => {
-            if (window.confirm('Delete all saved documents from this browser?')) {
+            if (window.confirm(t('confirmDelete'))) {
               clearDocuments();
               setDocuments([]);
             }
           }}
         >
-          Delete all
+          {t('deleteAll')}
         </button>
       </div>
       {documents.length === 0 ? (
-        <p className="muted">
-          No saved passports yet. Build one on the Passport tab and choose “Save to My documents”.
-        </p>
+        <p className="empty">{t('noDocs')}</p>
       ) : (
         <ul className="docs">
           {documents.map((doc) => {
             const { footprint } = assess(doc.input);
             return (
               <li key={doc.id} className="card doc">
-                <div>
+                <div className="doc-icon" aria-hidden="true">
+                  PDF
+                </div>
+                <div className="doc-body">
                   <h2>{doc.name}</h2>
-                  <p className="muted">
-                    {SECTOR_LABELS[doc.input.sector]} · {formatNumber(footprint.totalIntensity)} t CO2/t · saved{' '}
-                    {new Date(doc.savedAt).toLocaleString('en-IN')}
-                    {doc.brief ? ' · with AI brief' : ''}
+                  <p className="muted small">
+                    {sectorLabel(doc.input.sector, language)} · {formatNumber(footprint.totalIntensity)} t CO2/t ·{' '}
+                    {t('savedOn')} {new Date(doc.savedAt).toLocaleString('en-IN')}
+                    {doc.brief ? ` · ${t('withBrief')}` : ''}
                   </p>
-                  {doc.brief && <p>{doc.brief.headline}</p>}
                 </div>
                 <div className="actions">
                   <button
                     type="button"
                     className="btn primary"
-                    aria-label={`Open ${doc.name}`}
+                    aria-label={t('pdfDoc', { name: doc.name })}
+                    onClick={() => pdf(doc)}
+                  >
+                    {t('pdf')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    aria-label={t('openDoc', { name: doc.name })}
                     onClick={() => onOpen(doc.input)}
                   >
-                    Open
+                    {t('open')}
                   </button>
                   <button
                     type="button"
                     className="btn ghost"
-                    aria-label={`Delete ${doc.name}`}
+                    aria-label={t('deleteDoc', { name: doc.name })}
                     onClick={() => setDocuments(deleteDocument(doc.id))}
                   >
-                    Delete
+                    {t('delete')}
                   </button>
                 </div>
               </li>

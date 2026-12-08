@@ -1,9 +1,9 @@
 /** Node `http` <-> Web `Request`/`Response` adapters used by the Vite dev server. */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { MAX_BODY_BYTES } from './handler.js';
+import { MAX_UPLOAD_BODY_BYTES } from './handler.js';
 
 /** Reads a request body, stopping early once it exceeds the API limit (the handler then answers 413). */
-export function readBody(req: IncomingMessage, limit = MAX_BODY_BYTES): Promise<string> {
+export function readBody(req: IncomingMessage, limit = MAX_UPLOAD_BODY_BYTES): Promise<string> {
   return new Promise((resolve, reject) => {
     let data = '';
     req.setEncoding('utf8');

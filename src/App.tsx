@@ -1,33 +1,30 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { DEMO_PROFILES } from '../shared/demoProfiles';
-import type { FacilityInput, Language } from '../shared/schemas';
+import type { FacilityInput } from '../shared/schemas';
+import { RULES_REVIEWED } from '../shared/rules';
+import { Sidebar, type Tab } from './components/Sidebar';
 import { useFacility } from './hooks/useFacility';
-import { t, type StringKey } from './i18n';
-import { AssessView } from './views/AssessView';
+import { I18nProvider, useI18n, type StringKey } from './i18n';
+import { BLANK_INPUT, ReportView, type Step } from './views/ReportView';
 
-// Secondary screens load on first visit, keeping the initial bundle small.
+// Secondary modules load on first visit, keeping the first page light.
 const DealView = lazy(() => import('./views/DealView').then((m) => ({ default: m.DealView })));
 const RulesView = lazy(() => import('./views/RulesView').then((m) => ({ default: m.RulesView })));
 const DocumentsView = lazy(() => import('./views/DocumentsView').then((m) => ({ default: m.DocumentsView })));
 const MethodView = lazy(() => import('./views/MethodView').then((m) => ({ default: m.MethodView })));
 
-export type Tab = 'assess' | 'deal' | 'rules' | 'documents' | 'method';
+const TAB_LABEL: Record<Tab, StringKey> = {
+  report: 'navReport',
+  deal: 'navDeal',
+  rules: 'navRules',
+  documents: 'navDocuments',
+  method: 'navMethod',
+};
 
-const TABS: readonly { id: Tab; label: StringKey }[] = [
-  { id: 'assess', label: 'navAssess' },
-  { id: 'deal', label: 'navDeal' },
-  { id: 'rules', label: 'navRules' },
-  { id: 'documents', label: 'navDocuments' },
-  { id: 'method', label: 'navMethod' },
-];
-
-// The first demo factory is a sensible starting point; every value stays editable.
-const STARTING_INPUT = DEMO_PROFILES[0]!.input;
-
-export function App() {
-  const facility = useFacility(STARTING_INPUT);
-  const [tab, setTab] = useState<Tab>('assess');
-  const [language, setLanguage] = useState<Language>('en');
+function Shell() {
+  const { t, language } = useI18n();
+  const facility = useFacility(BLANK_INPUT);
+  const [tab, setTab] = useState<Tab>('report');
+  const [step, setStep] = useState<Step>(1);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -37,82 +34,56 @@ export function App() {
   const go = useCallback((next: Tab) => {
     setTab(next);
     mainRef.current?.focus();
+    mainRef.current?.scrollTo?.({ top: 0 });
   }, []);
 
   const openDocument = useCallback(
     (input: FacilityInput) => {
       facility.setDraft(input);
-      go('assess');
+      setStep(3);
+      go('report');
     },
     [facility, go],
   );
 
   return (
-    <>
+    <div className="layout">
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('skip')}
       </a>
-      <header className="topbar">
-        <div className="brand">
-          <span className="logo" aria-hidden="true">
-            CP
-          </span>
-          <div>
-            <strong>CarbonPassport</strong>
-            <span className="tagline">{t('appTagline', language)}</span>
+      <Sidebar tab={tab} onSelect={go} />
+      <main id="main" ref={mainRef} tabIndex={-1}>
+        <div className="topbar">
+          <p className="crumb">
+            {t('workspace')} / <strong>{t(TAB_LABEL[tab])}</strong>
+          </p>
+          <div className="chips" aria-hidden="true">
+            <span className="chip">{t('chipCalc')}</span>
+            <span className="chip">{t('chipAi')}</span>
+            <span className="chip">{t('chipRules', { d: RULES_REVIEWED })}</span>
           </div>
         </div>
-        <div className="lang" role="group" aria-label="Language">
-          {(['en', 'hi'] as const).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              className="btn chip"
-              aria-pressed={language === lang}
-              onClick={() => setLanguage(lang)}
-            >
-              {lang === 'en' ? 'English' : 'हिंदी'}
-            </button>
-          ))}
+        <div className="content">
+          <Suspense fallback={<p className="muted">{t('loading')}</p>}>
+            {tab === 'report' && <ReportView facility={facility} step={step} setStep={setStep} />}
+            {tab === 'deal' && <DealView facility={facility.valid} assessment={facility.assessment} />}
+            {tab === 'rules' && (
+              <RulesView initialSector={facility.draft.sector} initialDestination={facility.draft.destination} />
+            )}
+            {tab === 'documents' && <DocumentsView onOpen={openDocument} />}
+            {tab === 'method' && <MethodView />}
+          </Suspense>
+          <footer className="footer">{t('disclaimer')}</footer>
         </div>
-        <nav aria-label="Main">
-          <ul>
-            {TABS.map(({ id, label }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  className="nav-btn"
-                  aria-current={tab === id ? 'page' : undefined}
-                  onClick={() => go(id)}
-                >
-                  {t(label, language)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-      <main id="main" ref={mainRef} tabIndex={-1}>
-        <Suspense fallback={<p className="muted">Loading…</p>}>
-          {tab === 'assess' && <AssessView facility={facility} language={language} />}
-          {tab === 'deal' && <DealView facility={facility.valid} assessment={facility.assessment} />}
-          {tab === 'rules' && (
-            <RulesView
-              language={language}
-              initialSector={facility.draft.sector}
-              initialDestination={facility.draft.destination}
-            />
-          )}
-          {tab === 'documents' && <DocumentsView onOpen={openDocument} />}
-          {tab === 'method' && <MethodView />}
-        </Suspense>
       </main>
-      <footer className="footer">
-        <p>
-          Estimates from published factors for decision support, not a verified CBAM declaration. Your data stays in
-          your browser unless you ask the AI to read or explain it.
-        </p>
-      </footer>
-    </>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <I18nProvider>
+      <Shell />
+    </I18nProvider>
   );
 }
