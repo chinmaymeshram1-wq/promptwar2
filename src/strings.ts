@@ -287,6 +287,23 @@ export const STRINGS = {
     'AI never produces a number: it reads your input into fields you review, and explains figures the calculators produced.',
     'AI कभी कोई संख्या नहीं बनाता: वह आपके इनपुट को फ़ील्ड में भरता है जिन्हें आप जाँचते हैं, और कैलकुलेटर के आँकड़े समझाता है।',
   ],
+  // Charts
+  sourcesTitle: ['Where your CO2 comes from', 'आपका CO2 कहाँ से आता है'],
+  sourcesHint: [
+    'Monthly emissions by source. Direct = fuel burned on site; indirect = grid electricity.',
+    'स्रोत के अनुसार मासिक उत्सर्जन। प्रत्यक्ष = साइट पर जला ईंधन; अप्रत्यक्ष = ग्रिड बिजली।',
+  ],
+  sourceElectricity: ['Grid electricity', 'ग्रिड बिजली'],
+  scopeDirect: ['direct', 'प्रत्यक्ष'],
+  scopeIndirect: ['indirect', 'अप्रत्यक्ष'],
+  chartUnit: ['t CO2 / month', 't CO2 / माह'],
+  noEmissions: ['No emissions entered yet.', 'अभी कोई उत्सर्जन दर्ज नहीं है।'],
+  splitTitle: ['Where the money goes', 'पैसा कहाँ जाता है'],
+  splitHint: [
+    'How the shipment revenue splits into costs, charges and profit.',
+    'शिपमेंट की कमाई लागत, शुल्क और मुनाफ़े में कैसे बँटती है।',
+  ],
+  splitLoss: ['Costs exceed revenue by {v}.', 'लागत कमाई से {v} ज़्यादा है।'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type StringKey = keyof typeof STRINGS;

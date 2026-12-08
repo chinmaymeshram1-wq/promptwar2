@@ -108,6 +108,11 @@ a {
 .negative {
   color: var(--danger);
 }
+.stack > *,
+.card,
+main {
+  min-width: 0;
+}
 .stack {
   display: grid;
   gap: 1rem;
@@ -301,7 +306,16 @@ main {
   border-radius: var(--radius);
   overflow: hidden;
 }
+.step {
+  display: flex;
+}
+.step + .step {
+  border-left: 1px solid var(--line);
+}
 .step button {
+  appearance: none;
+  margin: 0;
+  flex: 1;
   width: 100%;
   display: flex;
   align-items: center;
@@ -316,11 +330,11 @@ main {
   text-align: left;
   transition: background 150ms ease;
 }
-.step + .step button {
-  border-left: 1px solid var(--line);
-}
 .step button:disabled {
   cursor: default;
+  color: var(--muted);
+  background: var(--surface);
+  opacity: 1;
 }
 .step-num {
   display: grid;
@@ -400,13 +414,13 @@ main {
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: start;
+  align-items: stretch;
 }
 .report-grid {
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
 }
 .report-head {
   display: flex;
@@ -793,6 +807,102 @@ legend {
 .bar-value {
   font-variant-numeric: tabular-nums;
 }
+.card .kpis {
+  margin-bottom: 1rem;
+}
+.filters .field label {
+  min-height: 0;
+}
+.filters legend,
+.filters .field label {
+  font-weight: 600;
+  font-size: 0.84rem;
+  margin-bottom: 0.3rem;
+}
+.filters .checks,
+.filters .check {
+  margin: 0;
+  padding: 0;
+  align-self: start;
+}
+table.wide {
+  min-width: 720px;
+}
+
+/* ---------- Charts ---------- */
+.donut-wrap {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+.donut {
+  position: relative;
+  margin: 0;
+  width: 180px;
+  height: 180px;
+}
+.donut svg {
+  width: 100%;
+  height: 100%;
+  animation: fade-in 500ms ease both;
+}
+.donut figcaption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.donut figcaption strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.donut figcaption span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+}
+.legend li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.legend-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.split-bar {
+  display: flex;
+  height: 22px;
+  margin: 0.9rem 0 1rem;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.split-bar span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  animation: grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.split-bar span + span {
+  border-left: 2px solid var(--surface);
+}
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -1025,7 +1135,7 @@ tr.total td {
   }
   .report-grid,
   .input-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .motor-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1099,9 +1209,16 @@ tr.total td {
   .stepper ol {
     grid-template-columns: 1fr;
   }
-  .step + .step button {
+  .step + .step {
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+  .donut-wrap {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .legend {
+    width: 100%;
   }
 }
 @media print {
@@ -1120,4 +1237,7 @@ tr.total td {
   .card {
     break-inside: avoid;
   }
+}
+.table-wrap + .small {
+  margin-top: 0.6rem;
 }

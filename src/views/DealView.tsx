@@ -1,6 +1,7 @@
 import type { Assessment } from '../../shared/assessment';
 import { DESTINATIONS, FIRST_CBAM_YEAR, LAST_CBAM_YEAR, SECTORS } from '../../shared/factors';
 import type { DealInput, FacilityInput } from '../../shared/schemas';
+import { RevenueSplit } from '../components/Charts';
 import { DealResult } from '../components/DealResult';
 import { Card, NumberField, SelectField } from '../components/Field';
 import { useDeal } from '../hooks/useDeal';
@@ -88,9 +89,12 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
           />
         </div>
       </Card>
-      <div aria-live="polite">
+      <div aria-live="polite" className="stack">
         {result ? (
-          <DealResult result={result} targetMarginPct={deal.targetMarginPct} />
+          <>
+            <DealResult result={result} targetMarginPct={deal.targetMarginPct} />
+            <RevenueSplit result={result} />
+          </>
         ) : (
           <p className="alert" role="status">
             {t('fixDeal')}

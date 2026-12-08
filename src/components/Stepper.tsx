@@ -10,7 +10,7 @@ export function Stepper({ current, onGo }: { current: 1 | 2 | 3; onGo: (step: 1 
       <ol>
         {STEPS.map((key, i) => {
           const step = (i + 1) as 1 | 2 | 3;
-          const state = step < current ? 'done' : step === current ? 'current' : 'todo';
+          const state = step < current ? 'done' : step === current ? 'current' : 'pending';
           return (
             <li key={key} className={`step ${state}`}>
               <button

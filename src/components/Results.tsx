@@ -91,7 +91,7 @@ export function ActionsTable({ assessment }: { assessment: Assessment }) {
         <p className="muted">{t('noActions')}</p>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="wide">
             <caption className="visually-hidden">{t('actionsCaption')}</caption>
             <thead>
               <tr>

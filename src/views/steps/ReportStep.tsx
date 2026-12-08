@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { Assessment } from '../../../shared/assessment';
 import type { BriefResponse, FacilityInput } from '../../../shared/schemas';
 import { Card } from '../../components/Field';
+import { EmissionsDonut } from '../../components/Charts';
 import { ActionsTable, CbamOutlook, KpiGrid } from '../../components/Results';
 import { useI18n } from '../../i18n';
 import { downloadReportPdf, pdfFilename } from '../../pdf';
@@ -56,9 +57,10 @@ export function ReportStep({ input, assessment, onEdit, onRestart }: Props) {
       </p>
       <KpiGrid assessment={assessment} />
       <div className="report-grid">
-        <BriefCard input={input} onBrief={onBrief} />
+        <EmissionsDonut footprint={assessment.footprint} />
         <CbamOutlook assessment={assessment} />
       </div>
+      <BriefCard input={input} onBrief={onBrief} />
       <ActionsTable assessment={assessment} />
       <Card title={t('shareTitle')}>
         <div className="actions">

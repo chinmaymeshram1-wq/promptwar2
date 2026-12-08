@@ -68,7 +68,13 @@ export function InputStep({ onExtracted, onDemo, onManual }: Props) {
           <label htmlFor="describe" className="visually-hidden">
             {t('describeLabel')}
           </label>
-          <textarea id="describe" rows={5} maxLength={LIMITS.textMaxChars} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea
+            id="describe"
+            rows={5}
+            maxLength={LIMITS.textMaxChars}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
           <div className="actions">
             <button type="button" className="btn primary" disabled={!canRead} onClick={read}>
               {state.kind === 'loading' ? t('reading') : t('readAi')}

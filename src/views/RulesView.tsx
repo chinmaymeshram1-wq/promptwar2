@@ -27,7 +27,7 @@ export function RulesView({
         <p>{t('rulesIntro')}</p>
       </header>
       <Card title={t('yourCompany')}>
-        <div className="form-grid">
+        <div className="form-grid filters">
           <SelectField
             label={t('sector')}
             value={sector}
