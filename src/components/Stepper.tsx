@@ -17,7 +17,9 @@ export function Stepper({ current, onGo }: { current: 1 | 2 | 3; onGo: (step: 1 
                 type="button"
                 disabled={step > current}
                 aria-current={state === 'current' ? 'step' : undefined}
-                onClick={() => onGo(step)}
+                onClick={() => {
+                  onGo(step);
+                }}
               >
                 <span className="step-num" aria-hidden="true">
                   {state === 'done' ? '✓' : step}

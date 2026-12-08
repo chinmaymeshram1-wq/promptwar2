@@ -21,7 +21,9 @@ export function ReportStep({ input, assessment, onEdit, onRestart }: Props) {
   const { t } = useI18n();
   const [brief, setBrief] = useState<BriefResponse | null>(null);
   const [note, setNote] = useState('');
-  const onBrief = useCallback((next: BriefResponse | null) => setBrief(next), []);
+  const onBrief = useCallback((next: BriefResponse | null) => {
+    setBrief(next);
+  }, []);
 
   const save = () => {
     const { ok } = saveDocument(input.productName, input, brief?.brief);

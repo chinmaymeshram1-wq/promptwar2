@@ -39,26 +39,38 @@ export function FuelRows({ items, errors, onChange }: RowsProps<FuelUse>) {
             label={t('fuelN', { n: i + 1 })}
             value={use.fuel}
             options={fuelOptions}
-            onChange={(fuel) => onChange(replaceAt(items, i, { ...use, fuel }))}
+            onChange={(fuel) => {
+              onChange(replaceAt(items, i, { ...use, fuel }));
+            }}
           />
           <NumberField
             label={t('quantity', { unit: fuelUnit(use.fuel, language) })}
             value={use.quantityPerMonth}
             error={error(`fuels.${i}.quantityPerMonth`)}
-            onChange={(quantityPerMonth) => onChange(replaceAt(items, i, { ...use, quantityPerMonth }))}
+            onChange={(quantityPerMonth) => {
+              onChange(replaceAt(items, i, { ...use, quantityPerMonth }));
+            }}
           />
           <button
             type="button"
             className="btn ghost"
             aria-label={t('removeFuel', { n: i + 1 })}
-            onClick={() => onChange(removeAt(items, i))}
+            onClick={() => {
+              onChange(removeAt(items, i));
+            }}
           >
             {t('remove')}
           </button>
         </div>
       ))}
       {items.length < LIMITS.maxFuels && (
-        <button type="button" className="btn ghost add" onClick={() => onChange([...items, NEW_FUEL])}>
+        <button
+          type="button"
+          className="btn ghost add"
+          onClick={() => {
+            onChange([...items, NEW_FUEL]);
+          }}
+        >
           {t('addFuel')}
         </button>
       )}
@@ -73,45 +85,59 @@ export function MotorRows({ items, errors, onChange }: RowsProps<Motor>) {
     <fieldset className="rows">
       <legend>{t('motors')}</legend>
       {items.map((motor, i) => {
-        const set = (patch: Partial<Motor>) => onChange(replaceAt(items, i, { ...motor, ...patch }));
+        const set = (patch: Partial<Motor>) => {
+          onChange(replaceAt(items, i, { ...motor, ...patch }));
+        };
         return (
           <div className="row motor-row" key={i}>
             <TextField
               label={t('motorName', { n: i + 1 })}
               value={motor.label}
               error={error(`motors.${i}.label`)}
-              onChange={(label) => set({ label })}
+              onChange={(label) => {
+                set({ label });
+              }}
             />
             <NumberField
               label={t('ratedKw')}
               value={motor.ratedKw}
               error={error(`motors.${i}.ratedKw`)}
-              onChange={(ratedKw) => set({ ratedKw })}
+              onChange={(ratedKw) => {
+                set({ ratedKw });
+              }}
             />
             <SelectField
               label={t('ieClass')}
               value={motor.ieClass}
               options={IE_OPTIONS}
-              onChange={(ieClass) => set({ ieClass })}
+              onChange={(ieClass) => {
+                set({ ieClass });
+              }}
             />
             <NumberField
               label={t('hours')}
               value={motor.hoursPerYear}
               error={error(`motors.${i}.hoursPerYear`)}
-              onChange={(hoursPerYear) => set({ hoursPerYear })}
+              onChange={(hoursPerYear) => {
+                set({ hoursPerYear });
+              }}
             />
             <NumberField
               label={t('load')}
               step="0.05"
               value={motor.loadFactor}
               error={error(`motors.${i}.loadFactor`)}
-              onChange={(loadFactor) => set({ loadFactor })}
+              onChange={(loadFactor) => {
+                set({ loadFactor });
+              }}
             />
             <label className="check">
               <input
                 type="checkbox"
                 checked={motor.variableLoad}
-                onChange={(e) => set({ variableLoad: e.target.checked })}
+                onChange={(e) => {
+                  set({ variableLoad: e.target.checked });
+                }}
               />
               {t('variable')}
             </label>
@@ -119,7 +145,9 @@ export function MotorRows({ items, errors, onChange }: RowsProps<Motor>) {
               type="button"
               className="btn ghost"
               aria-label={t('removeMotor', { n: i + 1 })}
-              onClick={() => onChange(removeAt(items, i))}
+              onClick={() => {
+                onChange(removeAt(items, i));
+              }}
             >
               {t('remove')}
             </button>
@@ -130,7 +158,9 @@ export function MotorRows({ items, errors, onChange }: RowsProps<Motor>) {
         <button
           type="button"
           className="btn ghost add"
-          onClick={() => onChange([...items, { ...NEW_MOTOR, label: `Motor ${items.length + 1}` }])}
+          onClick={() => {
+            onChange([...items, { ...NEW_MOTOR, label: `Motor ${items.length + 1}` }]);
+          }}
         >
           {t('addMotor')}
         </button>

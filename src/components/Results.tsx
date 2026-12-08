@@ -4,6 +4,7 @@ import { formatInr, formatInrShort, formatNumber } from '../format';
 import { useI18n, type StringKey, type Translate } from '../i18n';
 import { actionLabel } from '../labels';
 import { Card } from './Field';
+import { Kpi, TableWrap } from './Primitives';
 
 const STATUS: Record<CbamStatus, StringKey> = {
   applies: 'stApplies',
@@ -15,16 +16,6 @@ const STATUS: Record<CbamStatus, StringKey> = {
 function paybackText(months: number | null, t: Translate): string {
   if (months === null) return t('never');
   return months < 1 ? t('underMonth') : t('months', { n: formatNumber(Math.round(months)) });
-}
-
-function Kpi({ label, value, note, tone }: { label: string; value: string; note: string; tone?: 'warn' }) {
-  return (
-    <div className={`kpi ${tone ?? ''}`}>
-      <span className="kpi-label">{label}</span>
-      <span className="kpi-value">{value}</span>
-      <span className="kpi-note">{note}</span>
-    </div>
-  );
 }
 
 export function KpiGrid({ assessment }: { assessment: Assessment }) {
@@ -90,7 +81,7 @@ export function ActionsTable({ assessment }: { assessment: Assessment }) {
       {actions.length === 0 ? (
         <p className="muted">{t('noActions')}</p>
       ) : (
-        <div className="table-wrap">
+        <TableWrap label={t('actionsCaption')}>
           <table className="wide">
             <caption className="visually-hidden">{t('actionsCaption')}</caption>
             <thead>
@@ -125,7 +116,7 @@ export function ActionsTable({ assessment }: { assessment: Assessment }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </Card>
   );

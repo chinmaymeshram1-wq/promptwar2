@@ -5,8 +5,8 @@
 import type { Footprint } from '../../shared/footprint';
 import type { DealResult } from '../../shared/deal';
 import { formatInr, formatInrShort, formatNumber } from '../format';
-import { useI18n, type StringKey } from '../i18n';
-import { fuelLabel } from '../labels';
+import { useI18n } from '../i18n';
+import { COST_LABEL_KEYS, fuelLabel } from '../labels';
 import { Card } from './Field';
 
 export interface Slice {
@@ -96,14 +96,13 @@ export function EmissionsDonut({ footprint }: { footprint: Footprint }) {
   );
 }
 
-const COST_LABELS: readonly StringKey[] = ['costProduction', 'costFreight', 'costOther', 'costDuty', 'costCarbon'];
 const COST_COLORS = ['#111111', '#6b6b6b', '#b0b0b0', '#8a5300', '#b42318'];
 
 export function RevenueSplit({ result }: { result: DealResult }) {
   const { t } = useI18n();
   const shares = toShares([
     ...result.costs.map((line, i) => ({
-      label: t(COST_LABELS[i] ?? 'costOther'),
+      label: t(COST_LABEL_KEYS[i] ?? 'costOther'),
       value: line.amountInr,
       color: COST_COLORS[i] ?? '#b0b0b0',
     })),

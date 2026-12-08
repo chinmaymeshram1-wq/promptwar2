@@ -77,6 +77,28 @@ describe('editing the factory form', () => {
     expect(screen.queryByText('Fix the highlighted fields to continue.')).not.toBeInTheDocument();
   });
 
+  it('edits every company and energy field and validates them live', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Open empty form' }));
+    await user.type(screen.getByLabelText('Company (optional)'), 'Acme Castings');
+    await user.type(screen.getByLabelText('Product'), 'Aluminium housings');
+    await user.selectOptions(screen.getByLabelText('Sector'), 'aluminium');
+    await user.type(screen.getByLabelText('Output (t/month)'), '120');
+    await user.type(screen.getByLabelText('Grid electricity (kWh/month)'), '90000');
+    await user.clear(screen.getByLabelText('Tariff (₹/kWh)'));
+    await user.type(screen.getByLabelText('Tariff (₹/kWh)'), '8.5');
+    await user.selectOptions(screen.getByLabelText('Main export market'), 'UK');
+    await user.type(screen.getByLabelText('Exports (t/year)'), '600');
+    expect(screen.queryByText('Fix the highlighted fields to continue.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Sector')).toHaveValue('aluminium');
+    expect(screen.getByLabelText('Main export market')).toHaveValue('UK');
+
+    await user.clear(screen.getByLabelText('Output (t/month)'));
+    expect(screen.getByLabelText('Output (t/month)')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Fix the highlighted fields to continue.')).toBeInTheDocument();
+  });
+
   it('shows translated errors in Hindi', async () => {
     const user = userEvent.setup();
     render(<App />);

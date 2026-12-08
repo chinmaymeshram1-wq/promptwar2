@@ -16,8 +16,12 @@ const isFileType = (type: string): type is FileType => (FILE_TYPES as readonly s
 function readAsBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === 'string' ? (reader.result.split(',')[1] ?? '') : '');
-    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.onload = () => {
+      resolve(typeof reader.result === 'string' ? (reader.result.split(',')[1] ?? '') : '');
+    };
+    reader.onerror = () => {
+      reject(new Error('Could not read the file.'));
+    };
     reader.readAsDataURL(file);
   });
 }
@@ -34,11 +38,20 @@ export function useFileUpload() {
     setFile(null);
     setError(null);
     if (!picked) return;
-    if (!isFileType(picked.type)) return setError('type');
+    if (!isFileType(picked.type)) {
+      setError('type');
+      return;
+    }
     const dataBase64 = await readAsBase64(picked);
-    if (dataBase64.length > MAX_FILE_BASE64_CHARS) return setError('size');
+    if (dataBase64.length > MAX_FILE_BASE64_CHARS) {
+      setError('size');
+      return;
+    }
     const candidate = { name: picked.name, mimeType: picked.type, dataBase64 };
-    if (!matchesSignature(candidate)) return setError('content');
+    if (!matchesSignature(candidate)) {
+      setError('content');
+      return;
+    }
     setFile(candidate);
   }, []);
 

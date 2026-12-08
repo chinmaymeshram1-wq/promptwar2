@@ -12,7 +12,13 @@ export function StartOptions({ onDemo, onManual }: { onDemo: (profile: DemoProfi
         <ul className="demo-list">
           {DEMO_PROFILES.map((p) => (
             <li key={p.id}>
-              <button type="button" className="demo" onClick={() => onDemo(p)}>
+              <button
+                type="button"
+                className="demo"
+                onClick={() => {
+                  onDemo(p);
+                }}
+              >
                 <strong>{p.label}</strong>
                 <span className="muted">{p.blurb}</span>
               </button>

@@ -36,7 +36,22 @@ function localApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), localApi()],
-  build: { target: 'es2022', sourcemap: false },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Vendor code changes rarely: separate chunks stay cached across app deploys.
+        // `.` matches either path separator.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules.(react|react-dom|scheduler)./ },
+            { name: 'zod', test: /node_modules.zod./ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],

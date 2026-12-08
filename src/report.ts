@@ -39,8 +39,8 @@ const STATUS_TEXT: Record<Assessment['cbam']['status'], string> = {
   below_de_minimis: 'The buyer is below the 50-tonne CBAM exemption.',
 };
 
-const sourceLabel = (source: string) =>
-  source === 'electricity' ? 'Grid electricity' : (FUEL_FACTORS[source as keyof typeof FUEL_FACTORS]?.label ?? source);
+const sourceLabel = (source: Assessment['footprint']['sources'][number]['source']) =>
+  source === 'electricity' ? 'Grid electricity' : FUEL_FACTORS[source].label;
 
 /** Standard PDF fonts (WinAnsi) lack the rupee sign and some typographic marks. */
 export const pdfSafe = (text: string): string =>

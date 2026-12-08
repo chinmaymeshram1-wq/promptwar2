@@ -14,7 +14,9 @@ export function readBody(req: IncomingMessage, limit = MAX_UPLOAD_BODY_BYTES): P
         resolve(data);
       }
     });
-    req.on('end', () => resolve(data));
+    req.on('end', () => {
+      resolve(data);
+    });
     req.on('error', reject);
   });
 }

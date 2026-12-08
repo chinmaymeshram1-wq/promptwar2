@@ -41,7 +41,9 @@ export function Sidebar({ tab, onSelect }: { tab: Tab; onSelect: (tab: Tab) => v
                 type="button"
                 className="nav-item"
                 aria-current={tab === item.id ? 'page' : undefined}
-                onClick={() => onSelect(item.id)}
+                onClick={() => {
+                  onSelect(item.id);
+                }}
               >
                 <Icon name={item.icon} />
                 <span>{t(item.label)}</span>
@@ -53,7 +55,14 @@ export function Sidebar({ tab, onSelect }: { tab: Tab; onSelect: (tab: Tab) => v
       <div className="sidebar-foot">
         <div className="lang" role="group" aria-label={t('language')}>
           {LANGUAGES.map((l) => (
-            <button key={l.id} type="button" aria-pressed={language === l.id} onClick={() => setLanguage(l.id)}>
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={language === l.id}
+              onClick={() => {
+                setLanguage(l.id);
+              }}
+            >
               {l.label}
             </button>
           ))}

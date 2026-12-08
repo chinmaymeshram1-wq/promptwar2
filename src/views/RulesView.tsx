@@ -17,8 +17,9 @@ export function RulesView({
   const [destinations, setDestinations] = useState<Destination[]>([initialDestination]);
   const [listedBuyer, setListedBuyer] = useState(false);
   const rules = useMemo(() => matchRules({ sector, destinations, listedBuyer }), [sector, destinations, listedBuyer]);
-  const toggle = (d: Destination) =>
+  const toggle = (d: Destination) => {
     setDestinations((current) => (current.includes(d) ? current.filter((x) => x !== d) : [...current, d]));
+  };
 
   return (
     <div className="stack fade-in">
@@ -38,13 +39,25 @@ export function RulesView({
             <legend>{t('markets')}</legend>
             {DESTINATIONS.map((d) => (
               <label key={d} className="check">
-                <input type="checkbox" checked={destinations.includes(d)} onChange={() => toggle(d)} />
+                <input
+                  type="checkbox"
+                  checked={destinations.includes(d)}
+                  onChange={() => {
+                    toggle(d);
+                  }}
+                />
                 {destinationLabel(d, language)}
               </label>
             ))}
           </fieldset>
           <label className="check">
-            <input type="checkbox" checked={listedBuyer} onChange={(e) => setListedBuyer(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={listedBuyer}
+              onChange={(e) => {
+                setListedBuyer(e.target.checked);
+              }}
+            />
             {t('listedBuyer')}
           </label>
         </div>

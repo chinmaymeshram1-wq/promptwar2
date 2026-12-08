@@ -73,13 +73,21 @@ export function InputStep({ onExtracted, onDemo, onManual }: Props) {
             rows={5}
             maxLength={LIMITS.textMaxChars}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+            }}
           />
           <div className="actions">
             <button type="button" className="btn primary" disabled={!canRead} onClick={read}>
               {state.kind === 'loading' ? t('reading') : t('readAi')}
             </button>
-            <button type="button" className="btn ghost" onClick={() => setText(SAMPLE_TEXT)}>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setText(SAMPLE_TEXT);
+              }}
+            >
               {t('sampleText')}
             </button>
             <span className="muted counter">

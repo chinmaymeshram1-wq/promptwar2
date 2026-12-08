@@ -34,6 +34,8 @@ export function useDeal(facility: FacilityInput | null, assessment: Assessment |
   const parsed = useMemo(() => DealInputSchema.safeParse(deal), [deal]);
   const errors = useMemo(() => (parsed.success ? {} : toFieldErrors(parsed.error.issues)), [parsed]);
   const result = useMemo(() => (parsed.success ? calculateDeal(parsed.data) : null), [parsed]);
-  const update = <K extends keyof DealInput>(key: K, value: DealInput[K]) => setDeal((d) => ({ ...d, [key]: value }));
+  const update = <K extends keyof DealInput>(key: K, value: DealInput[K]) => {
+    setDeal((d) => ({ ...d, [key]: value }));
+  };
   return { deal, errors, result, update };
 }

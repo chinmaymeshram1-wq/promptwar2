@@ -2,6 +2,7 @@
 import type { Destination, Fuel, Sector } from '../shared/factors';
 import type { ReductionAction } from '../shared/reductions';
 import type { Language } from '../shared/schemas';
+import type { StringKey } from './strings';
 
 type Labels<K extends string> = Record<K, readonly [string, string]>;
 
@@ -43,6 +44,15 @@ const ACTION: Labels<ReductionAction['id']> = {
   rooftop_solar: ['Install rooftop solar', 'छत पर सोलर लगाएँ'],
   coal_to_gas: ['Switch coal firing to natural gas', 'कोयले की जगह प्राकृतिक गैस अपनाएँ'],
 };
+
+/** String keys for DealResult.costs, in the order calculateDeal returns them. */
+export const COST_LABEL_KEYS: readonly StringKey[] = [
+  'costProduction',
+  'costFreight',
+  'costOther',
+  'costDuty',
+  'costCarbon',
+];
 
 const pick = (pair: readonly [string, string], language: Language) => pair[language === 'en' ? 0 : 1];
 

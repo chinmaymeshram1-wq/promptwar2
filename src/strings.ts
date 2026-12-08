@@ -153,6 +153,8 @@ export const STRINGS = {
   retry: ['Try again', 'फिर से कोशिश करें'],
   priorities: ['Do these first', 'पहले ये करें'],
   howProduced: ['How this answer was produced', 'यह उत्तर कैसे बना'],
+  ruleBased: ['Rule-based', 'नियम-आधारित'],
+  tokens: ['{n} tokens', '{n} टोकन'],
   fromCache: ['from cache', 'कैश से'],
   downloadPdf: ['Download PDF report', 'PDF रिपोर्ट डाउनलोड करें'],
   pdfNote: [
@@ -287,6 +289,9 @@ export const STRINGS = {
     'AI never produces a number: it reads your input into fields you review, and explains figures the calculators produced.',
     'AI कभी कोई संख्या नहीं बनाता: वह आपके इनपुट को फ़ील्ड में भरता है जिन्हें आप जाँचते हैं, और कैलकुलेटर के आँकड़े समझाता है।',
   ],
+  factorsTable: ['Emission factors table', 'उत्सर्जन कारक तालिका'],
+  phaseTable: ['CBAM phase-in by year', 'वर्ष के अनुसार CBAM चरण'],
+
   // Charts
   sourcesTitle: ['Where your CO2 comes from', 'आपका CO2 कहाँ से आता है'],
   sourcesHint: [

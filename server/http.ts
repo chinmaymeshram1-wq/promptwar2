@@ -38,7 +38,9 @@ export function getRuntime(): Runtime {
     gemini: createGeminiFromEnv(),
     // One limiter for both routes: the budget is per visitor, not per endpoint.
     limiter: new RateLimiter(RATE_LIMIT_PER_MINUTE, 60_000),
-    log: (event) => console.info(JSON.stringify(event)),
+    log: (event) => {
+      console.info(JSON.stringify(event));
+    },
     extractCache: new TtlCache(CACHE_ENTRIES, CACHE_TTL_MS),
     briefCache: new TtlCache(CACHE_ENTRIES, CACHE_TTL_MS),
   };
@@ -48,8 +50,9 @@ export function getRuntime(): Runtime {
 const context = (rt: Runtime, requestId: string) => ({
   gemini: rt.gemini,
   signal: AbortSignal.timeout(REQUEST_BUDGET_MS),
-  onModelError: (err: unknown) =>
-    rt.log({ requestId, event: 'model_error', message: err instanceof Error ? err.message.slice(0, 300) : 'unknown' }),
+  onModelError: (err: unknown) => {
+    rt.log({ requestId, event: 'model_error', message: err instanceof Error ? err.message.slice(0, 300) : 'unknown' });
+  },
 });
 
 export function clientIpFrom(headers: Headers): string {

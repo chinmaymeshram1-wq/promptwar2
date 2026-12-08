@@ -1,6 +1,7 @@
 import { ASSUMPTIONS, CBAM_FREE_ALLOCATION, FUEL_FACTORS, FUELS, GRID_FACTOR } from '../../shared/factors';
 import { MOTOR_SOURCE } from '../../shared/motors';
 import { Card } from '../components/Field';
+import { TableWrap } from '../components/Primitives';
 import { formatInr, formatNumber } from '../format';
 import { useI18n } from '../i18n';
 import { fuelLabel, fuelUnit } from '../labels';
@@ -14,7 +15,7 @@ export function MethodView() {
         <p>{t('methodIntro')}</p>
       </header>
       <Card title={t('factorsTitle')}>
-        <div className="table-wrap">
+        <TableWrap label={t('factorsTable')}>
           <table>
             <thead>
               <tr>
@@ -45,12 +46,12 @@ export function MethodView() {
               </tr>
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       </Card>
       <Card title={t('cbamHowTitle')}>
         <p>{t('cbamHow')}</p>
         <p className="muted">{t('cbamSimplification')}</p>
-        <div className="table-wrap">
+        <TableWrap label={t('phaseTable')}>
           <table>
             <thead>
               <tr>
@@ -71,7 +72,7 @@ export function MethodView() {
               </tr>
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       </Card>
       <Card title={t('assumptionsTitle')}>
         <ul className="plain">

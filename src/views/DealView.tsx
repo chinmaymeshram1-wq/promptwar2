@@ -29,7 +29,9 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
       hint={hint}
       value={deal[key]}
       error={errors[key] ? t(Number.isNaN(deal[key]) ? 'enterNumber' : 'checkValue') : undefined}
-      onChange={(value) => update(key, value)}
+      onChange={(value) => {
+        update(key, value);
+      }}
     />
   );
 
@@ -45,19 +47,25 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
             label={t('destination')}
             value={deal.destination}
             options={DESTINATIONS.map((value) => ({ value, label: destinationLabel(value, language) }))}
-            onChange={(v) => update('destination', v)}
+            onChange={(v) => {
+              update('destination', v);
+            }}
           />
           <SelectField
             label={t('sector')}
             value={deal.sector}
             options={SECTORS.map((value) => ({ value, label: sectorLabel(value, language) }))}
-            onChange={(v) => update('sector', v)}
+            onChange={(v) => {
+              update('sector', v);
+            }}
           />
           <SelectField
             label={t('year')}
             value={String(deal.year)}
             options={YEAR_OPTIONS}
-            onChange={(v) => update('year', Number(v))}
+            onChange={(v) => {
+              update('year', Number(v));
+            }}
           />
           {num('quantityTonnes', 'qty')}
           {num('sellingPriceInrPerTonne', 'price')}
@@ -69,7 +77,9 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
             label={t('whoDuty')}
             value={deal.dutyBorneBy}
             options={payerOptions}
-            onChange={(v) => update('dutyBorneBy', v)}
+            onChange={(v) => {
+              update('dutyBorneBy', v);
+            }}
           />
           {num('targetMarginPct', 'target')}
         </div>
@@ -85,7 +95,9 @@ export function DealView({ facility, assessment }: { facility: FacilityInput | n
             label={t('whoCarbon')}
             value={deal.carbonBorneBy}
             options={payerOptions}
-            onChange={(v) => update('carbonBorneBy', v)}
+            onChange={(v) => {
+              update('carbonBorneBy', v);
+            }}
           />
         </div>
       </Card>

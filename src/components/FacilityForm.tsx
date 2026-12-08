@@ -17,24 +17,36 @@ export function FacilityForm({ draft, errors, update }: Props) {
     <>
       <Card title={t('secProduct')}>
         <div className="form-grid">
-          <TextField label={t('company')} value={draft.companyName} onChange={(v) => update('companyName', v)} />
+          <TextField
+            label={t('company')}
+            value={draft.companyName}
+            onChange={(v) => {
+              update('companyName', v);
+            }}
+          />
           <TextField
             label={t('product')}
             value={draft.productName}
             error={error('productName')}
-            onChange={(v) => update('productName', v)}
+            onChange={(v) => {
+              update('productName', v);
+            }}
           />
           <SelectField
             label={t('sector')}
             value={draft.sector}
             options={sectorOptions}
-            onChange={(v) => update('sector', v)}
+            onChange={(v) => {
+              update('sector', v);
+            }}
           />
           <NumberField
             label={t('output')}
             value={draft.outputTonnesPerMonth}
             error={error('outputTonnesPerMonth')}
-            onChange={(v) => update('outputTonnesPerMonth', v)}
+            onChange={(v) => {
+              update('outputTonnesPerMonth', v);
+            }}
           />
         </div>
       </Card>
@@ -44,29 +56,49 @@ export function FacilityForm({ draft, errors, update }: Props) {
             label={t('electricity')}
             value={draft.electricityKwhPerMonth}
             error={error('electricityKwhPerMonth')}
-            onChange={(v) => update('electricityKwhPerMonth', v)}
+            onChange={(v) => {
+              update('electricityKwhPerMonth', v);
+            }}
           />
           <NumberField
             label={t('tariff')}
             value={draft.tariffInrPerKwh}
             error={error('tariffInrPerKwh')}
-            onChange={(v) => update('tariffInrPerKwh', v)}
+            onChange={(v) => {
+              update('tariffInrPerKwh', v);
+            }}
           />
           <SelectField
             label={t('market')}
             value={draft.destination}
             options={destinationOptions}
-            onChange={(v) => update('destination', v)}
+            onChange={(v) => {
+              update('destination', v);
+            }}
           />
           <NumberField
             label={t('exportTonnes')}
             value={draft.exportTonnesPerYear}
             error={error('exportTonnesPerYear')}
-            onChange={(v) => update('exportTonnesPerYear', v)}
+            onChange={(v) => {
+              update('exportTonnesPerYear', v);
+            }}
           />
         </div>
-        <FuelRows items={draft.fuels} errors={errors} onChange={(fuels) => update('fuels', fuels)} />
-        <MotorRows items={draft.motors} errors={errors} onChange={(motors) => update('motors', motors)} />
+        <FuelRows
+          items={draft.fuels}
+          errors={errors}
+          onChange={(fuels) => {
+            update('fuels', fuels);
+          }}
+        />
+        <MotorRows
+          items={draft.motors}
+          errors={errors}
+          onChange={(motors) => {
+            update('motors', motors);
+          }}
+        />
       </Card>
     </>
   );

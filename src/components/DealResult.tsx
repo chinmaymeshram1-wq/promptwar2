@@ -1,20 +1,9 @@
 import type { DealResult as Result } from '../../shared/deal';
 import { formatInr, formatNumber } from '../format';
-import { useI18n, type StringKey } from '../i18n';
+import { useI18n } from '../i18n';
+import { COST_LABEL_KEYS } from '../labels';
 import { Card } from './Field';
-
-/** Cost lines in the order calculateDeal returns them. */
-const COST_LABELS: readonly StringKey[] = ['costProduction', 'costFreight', 'costOther', 'costDuty', 'costCarbon'];
-
-function Kpi({ label, value, note, tone }: { label: string; value: string; note: string; tone?: 'good' | 'bad' }) {
-  return (
-    <div className={`kpi ${tone ?? ''}`}>
-      <span className="kpi-label">{label}</span>
-      <span className="kpi-value">{value}</span>
-      <span className="kpi-note">{note}</span>
-    </div>
-  );
-}
+import { Kpi, TableWrap } from './Primitives';
 
 /** Profit, break-even, target price and the cost breakdown of one shipment. */
 export function DealResult({ result, targetMarginPct }: { result: Result; targetMarginPct: number }) {
@@ -37,7 +26,7 @@ export function DealResult({ result, targetMarginPct }: { result: Result; target
         />
         <Kpi label={t('landed')} value={formatInr(result.buyerLandedInrPerTonne)} note={t('landedNote')} />
       </div>
-      <div className="table-wrap">
+      <TableWrap label={t('dealCaption')}>
         <table>
           <caption className="visually-hidden">{t('dealCaption')}</caption>
           <tbody>
@@ -47,7 +36,7 @@ export function DealResult({ result, targetMarginPct }: { result: Result; target
             </tr>
             {result.costs.map((line, i) => (
               <tr key={line.label}>
-                <th scope="row">− {t(COST_LABELS[i] ?? 'costOther')}</th>
+                <th scope="row">− {t(COST_LABEL_KEYS[i] ?? 'costOther')}</th>
                 <td>{formatInr(line.amountInr)}</td>
               </tr>
             ))}
@@ -57,7 +46,7 @@ export function DealResult({ result, targetMarginPct }: { result: Result; target
             </tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p className="muted small">{t('dealNote', { c: formatInr(result.cbamCostInr), d: formatInr(result.dutyInr) })}</p>
     </Card>
   );

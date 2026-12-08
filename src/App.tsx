@@ -34,7 +34,7 @@ function Shell() {
   const go = useCallback((next: Tab) => {
     setTab(next);
     mainRef.current?.focus();
-    mainRef.current?.scrollTo?.({ top: 0 });
+    mainRef.current?.scrollTo({ top: 0 });
   }, []);
 
   const openDocument = useCallback(

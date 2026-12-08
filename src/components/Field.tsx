@@ -48,7 +48,9 @@ export function NumberField({
         value={Number.isFinite(value) ? value : ''}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        onChange={(e) => onChange(e.target.value === '' ? Number.NaN : e.target.valueAsNumber)}
+        onChange={(e) => {
+          onChange(e.target.value === '' ? Number.NaN : e.target.valueAsNumber);
+        }}
       />
       <Described id={id} error={error} hint={hint} />
     </div>
@@ -74,7 +76,9 @@ export function TextField({
         maxLength={maxLength}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          onChange(e.target.value);
+        }}
       />
       <Described id={id} error={error} hint={hint} />
     </div>

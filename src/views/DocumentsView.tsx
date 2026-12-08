@@ -35,7 +35,9 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
           type="button"
           className="btn"
           disabled={documents.length === 0}
-          onClick={() => downloadText('carbonpassport-documents.json', JSON.stringify(documents, null, 2))}
+          onClick={() => {
+            downloadText('carbonpassport-documents.json', JSON.stringify(documents, null, 2));
+          }}
         >
           {t('exportAll')}
         </button>
@@ -76,7 +78,9 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
                     type="button"
                     className="btn primary"
                     aria-label={t('pdfDoc', { name: doc.name })}
-                    onClick={() => pdf(doc)}
+                    onClick={() => {
+                      pdf(doc);
+                    }}
                   >
                     {t('pdf')}
                   </button>
@@ -84,7 +88,9 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
                     type="button"
                     className="btn"
                     aria-label={t('openDoc', { name: doc.name })}
-                    onClick={() => onOpen(doc.input)}
+                    onClick={() => {
+                      onOpen(doc.input);
+                    }}
                   >
                     {t('open')}
                   </button>
@@ -92,7 +98,9 @@ export function DocumentsView({ onOpen }: { onOpen: (input: FacilityInput) => vo
                     type="button"
                     className="btn ghost"
                     aria-label={t('deleteDoc', { name: doc.name })}
-                    onClick={() => setDocuments(deleteDocument(doc.id))}
+                    onClick={() => {
+                      setDocuments(deleteDocument(doc.id));
+                    }}
                   >
                     {t('delete')}
                   </button>

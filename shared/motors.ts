@@ -6,7 +6,9 @@ export const IE_CLASSES = ['IE1', 'IE2', 'IE3', 'IE4'] as const;
 export type IeClass = (typeof IE_CLASSES)[number];
 
 /** [rated kW, IE1, IE2, IE3, IE4] in percent. */
-const TABLE: readonly (readonly [number, number, number, number, number])[] = [
+type Row = readonly [kw: number, ie1: number, ie2: number, ie3: number, ie4: number];
+
+const TABLE: readonly [Row, ...Row[]] = [
   [0.75, 72.1, 79.6, 82.5, 85.7],
   [1.1, 75.0, 81.4, 84.1, 87.2],
   [1.5, 77.2, 82.8, 85.3, 88.2],
@@ -38,7 +40,7 @@ export const MOTOR_SOURCE = 'IEC 60034-30-1, 4-pole 50 Hz nominal efficiencies';
 
 /** Efficiency (0-1) of the smallest tabulated motor at or above `ratedKw` (conservative rounding). */
 export function motorEfficiency(ratedKw: number, ieClass: IeClass): number {
-  const row = TABLE.find(([kw]) => kw >= ratedKw) ?? TABLE[TABLE.length - 1];
-  // TABLE is a non-empty literal, so `row` is always defined.
-  return row![CLASS_COLUMN[ieClass]] / 100;
+  // Above the largest tabulated rating, the last (largest) row applies.
+  const row = TABLE.find(([kw]) => kw >= ratedKw) ?? TABLE.reduce((_, last) => last);
+  return row[CLASS_COLUMN[ieClass]] / 100;
 }

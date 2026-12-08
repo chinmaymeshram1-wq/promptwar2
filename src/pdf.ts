@@ -75,7 +75,9 @@ class Writer {
       this.y += height;
     };
     row(head, true);
-    rows.forEach((cells) => row(cells, false));
+    rows.forEach((cells) => {
+      row(cells, false);
+    });
     this.y += 3;
   }
 
@@ -99,7 +101,9 @@ export async function createReportPdf(content: ReportContent): Promise<Doc> {
   writer.header(content);
   for (const section of content.sections) {
     writer.heading(section.title);
-    section.paragraphs.forEach((p) => writer.paragraph(p));
+    section.paragraphs.forEach((p) => {
+      writer.paragraph(p);
+    });
     if (section.table) writer.table(section.table);
   }
   writer.footer();

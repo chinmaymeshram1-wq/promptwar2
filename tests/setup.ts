@@ -2,19 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+});
 
-// jsdom has no matchMedia; Motion uses it to honour prefers-reduced-motion.
-if (typeof window !== 'undefined' && !window.matchMedia) {
-  window.matchMedia = (query: string) =>
-    ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    }) as MediaQueryList;
+// jsdom does not implement element scrolling; the app scrolls the workspace to the top on navigation.
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollTo = () => undefined;
 }

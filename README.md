@@ -6,8 +6,8 @@
 
 **Live app:** https://promptwar2-ochre.vercel.app · **Vertical:** **Industries** (industrial optimisation, intelligent decision-making, business growth)
 
-![Tests](https://img.shields.io/badge/tests-125%20passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-97%25%20lines-brightgreen)
+![Tests](https://img.shields.io/badge/tests-129%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-98%25%20lines-brightgreen)
 ![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-brightgreen)
 ![Gemini](https://img.shields.io/badge/Google-Gemini%20API-4285F4)
 
@@ -29,6 +29,16 @@ and India's own **Carbon Credit Trading Scheme** sets binding emission-intensity
 
 A small factory owner has no sustainability team. They need one tool that answers three questions:
 **How much carbon is in my product? What will it cost me on exports? Which changes pay for themselves?**
+
+## Fit with the problem statement: "Build Smarter Ecosystems"
+
+| Theme in the brief           | How CarbonPassport answers it                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Industries**               | Built for MSME manufacturers in Indian industrial clusters, the weakest link in global supply chains for carbon data.                                  |
+| **Smarter ecosystems**       | Connects the factory, its EU buyer, its large Indian customers (BRSR value chain) and the regulators through one shared, consistent emissions figure.  |
+| **Intelligent decisions**    | Turns bills into a per-tonne footprint, a yearly CBAM cost and ranked actions with payback, so the owner knows what to fix first and what it earns.    |
+| **Sustainability that pays** | Every cut is shown with energy savings and CBAM savings side by side; the deal calculator protects margins on each export order.                       |
+| **Inclusive by design**      | Full Hindi interface and AI answers, plain-language input, bill upload and keyboard and screen-reader support (WCAG 2.2 AA checked in a real browser). |
 
 ## Target audience and persona
 
@@ -142,7 +152,7 @@ flowchart LR
 
 ## Testing
 
-`npm run coverage` runs **125 tests in 16 files**, with **97.1% statements, 97.7% lines, 94.7% functions and 89.5% branches**
+`npm run coverage` runs **129 tests in 17 files**, with **97.7% statements, 98.2% lines, 96.6% functions and 90.7% branches**
 (CI fails below 85/75/85/85).
 
 | Area                            | What is covered                                                                                                                                                                                                                                                                 |
@@ -193,7 +203,7 @@ shared/                   Pure, deterministic and fully tested
   schemas.ts              Zod schemas for every boundary
 src/                      React app: views/ (report steps, deal, rules, documents, method), components/, hooks/,
                           i18n (English/Hindi), report.ts + pdf.ts (buyer PDF), vault (My documents)
-tests/                    125 unit, integration and accessibility tests
+tests/                    129 unit, integration and accessibility tests
 ```
 
 ## Assumptions and limitations

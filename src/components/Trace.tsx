@@ -4,12 +4,12 @@ import { useI18n } from '../i18n';
 /** Shows how an AI answer was produced: each step, whether it passed, timing and token use. */
 export function Trace({ meta }: { meta: AiMeta }) {
   const { t } = useI18n();
-  const source = meta.source === 'gemini' ? `Gemini (${meta.model ?? '?'})` : 'Rule-based';
+  const source = meta.source === 'gemini' ? `Gemini (${meta.model ?? '?'})` : t('ruleBased');
   return (
     <details className="trace">
       <summary>
         {t('howProduced')} · {source}
-        {meta.cached ? ` · ${t('fromCache')}` : ''} · {meta.usage.totalTokens} tokens · {meta.latencyMs} ms
+        {meta.cached ? ` · ${t('fromCache')}` : ''} · {t('tokens', { n: meta.usage.totalTokens })} · {meta.latencyMs} ms
       </summary>
       <ol>
         {meta.trace.map((step, i) => (

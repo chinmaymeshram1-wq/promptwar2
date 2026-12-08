@@ -59,6 +59,8 @@ sequenceDiagram
 | `server/gemini.ts`, `server/prompts.ts`  | Model chain with timeouts; prompts and response schemas                         |
 | `src/hooks/*`                            | State logic (facility, deal, upload, request lifecycle), kept out of components |
 | `src/views/steps/*`                      | The three report steps                                                          |
+| `src/components/Primitives.tsx`          | Shared KPI tile and keyboard-scrollable table region                            |
+| `src/components/Charts.tsx`              | Dependency-free emissions donut and revenue split bar                           |
 | `src/report.ts`, `src/pdf.ts`            | Buyer report content (pure) and its PDF rendering                               |
 
 ## Failure handling

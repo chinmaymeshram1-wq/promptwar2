@@ -20,7 +20,8 @@ export function toFieldErrors(issues: readonly { path: PropertyKey[]; message: s
 /** Applies AI-extracted values on top of the current draft; the user still reviews every field. */
 export function mergeExtracted(draft: FacilityInput, fields: ExtractedFields): FacilityInput {
   const merged: FacilityInput = { ...draft };
-  for (const [key, value] of Object.entries(fields)) {
+  for (const key of Object.keys(fields) as (keyof ExtractedFields)[]) {
+    const value = fields[key];
     if (value !== undefined) Object.assign(merged, { [key]: value });
   }
   return merged;

@@ -52,9 +52,15 @@ export function ReportView({ facility, step, setStep }: Props) {
       <Stepper current={step} onGo={setStep} />
       {step === 1 && (
         <InputStep
-          onExtracted={(result) => start({ ...BLANK_INPUT, ...result.fields }, { extraction: result })}
-          onDemo={(profile: DemoProfile) => start(profile.input, { demo: profile.label })}
-          onManual={() => start(BLANK_INPUT, {})}
+          onExtracted={(result) => {
+            start({ ...BLANK_INPUT, ...result.fields }, { extraction: result });
+          }}
+          onDemo={(profile: DemoProfile) => {
+            start(profile.input, { demo: profile.label });
+          }}
+          onManual={() => {
+            start(BLANK_INPUT, {});
+          }}
         />
       )}
       {step === 2 && (
@@ -62,16 +68,24 @@ export function ReportView({ facility, step, setStep }: Props) {
           facility={facility}
           extraction={extraction}
           demoName={demoName}
-          onBack={() => setStep(1)}
-          onGenerate={() => setStep(3)}
+          onBack={() => {
+            setStep(1);
+          }}
+          onGenerate={() => {
+            setStep(3);
+          }}
         />
       )}
       {step === 3 && facility.valid && facility.assessment && (
         <ReportStep
           input={facility.valid}
           assessment={facility.assessment}
-          onEdit={() => setStep(2)}
-          onRestart={() => setStep(1)}
+          onEdit={() => {
+            setStep(2);
+          }}
+          onRestart={() => {
+            setStep(1);
+          }}
         />
       )}
     </div>

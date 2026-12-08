@@ -15,14 +15,14 @@ export const LIMITS = {
 } as const;
 
 const name = z.string().trim().min(1, 'Required').max(LIMITS.nameMaxChars);
-const nonNegative = (max: number) => z.number().finite().min(0, 'Must be zero or more').max(max, 'Value is too large');
+const nonNegative = (max: number) => z.number().min(0, 'Must be zero or more').max(max, 'Value is too large');
 
 const MotorSchema = z.object({
   label: name,
-  ratedKw: z.number().finite().min(0.37, 'Motor must be at least 0.37 kW').max(375, 'Motor must be at most 375 kW'),
+  ratedKw: z.number().min(0.37, 'Motor must be at least 0.37 kW').max(375, 'Motor must be at most 375 kW'),
   ieClass: z.enum(IE_CLASSES),
   hoursPerYear: nonNegative(8760),
-  loadFactor: z.number().finite().min(0.1).max(1),
+  loadFactor: z.number().min(0.1).max(1),
   variableLoad: z.boolean(),
 });
 export type Motor = z.infer<typeof MotorSchema>;
@@ -37,13 +37,13 @@ export const FacilityInputSchema = z.object({
   companyName: z.string().trim().max(LIMITS.nameMaxChars).default(''),
   productName: name,
   sector: z.enum(SECTORS),
-  outputTonnesPerMonth: z.number().finite().positive('Output must be more than zero').max(1e6),
+  outputTonnesPerMonth: z.number().positive('Output must be more than zero').max(1e6),
   electricityKwhPerMonth: nonNegative(1e9),
   fuels: z.array(FuelUseSchema).max(LIMITS.maxFuels),
   motors: z.array(MotorSchema).max(LIMITS.maxMotors),
   destination: z.enum(DESTINATIONS),
   exportTonnesPerYear: nonNegative(1e7),
-  tariffInrPerKwh: z.number().finite().min(1).max(50),
+  tariffInrPerKwh: z.number().min(1).max(50),
 });
 export type FacilityInput = z.infer<typeof FacilityInputSchema>;
 
@@ -51,8 +51,8 @@ export const DealInputSchema = z.object({
   destination: z.enum(DESTINATIONS),
   sector: z.enum(SECTORS),
   year: z.number().int().min(FIRST_CBAM_YEAR).max(LAST_CBAM_YEAR),
-  quantityTonnes: z.number().finite().positive('Quantity must be more than zero').max(1e6),
-  sellingPriceInrPerTonne: z.number().finite().positive('Price must be more than zero').max(1e8),
+  quantityTonnes: z.number().positive('Quantity must be more than zero').max(1e6),
+  sellingPriceInrPerTonne: z.number().positive('Price must be more than zero').max(1e8),
   productionCostInrPerTonne: nonNegative(1e8),
   freightInsuranceInr: nonNegative(1e10),
   otherCostsInr: nonNegative(1e10),
@@ -60,11 +60,11 @@ export const DealInputSchema = z.object({
   chargeableIntensity: nonNegative(50),
   euEtsPriceEur: nonNegative(1000),
   originCarbonPriceEur: nonNegative(1000),
-  eurInr: z.number().finite().min(1).max(1000),
+  eurInr: z.number().min(1).max(1000),
   dutyBorneBy: z.enum(['exporter', 'buyer']),
   carbonBorneBy: z.enum(['exporter', 'buyer']),
   buyerAnnualTonnes: nonNegative(1e7),
-  targetMarginPct: z.number().finite().min(0).max(90),
+  targetMarginPct: z.number().min(0).max(90),
 });
 export type DealInput = z.infer<typeof DealInputSchema>;
 
@@ -105,7 +105,7 @@ export const ExtractRequestSchema = z
       .optional(),
   })
   .refine((body) => body.file !== undefined || body.text.length >= 20, {
-    message: 'Upload a bill or describe your factory in at least 20 characters.',
+    error: 'Upload a bill or describe your factory in at least 20 characters.',
   });
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 
@@ -114,7 +114,7 @@ export const ExtractedFieldsSchema = z.object({
   companyName: z.string().max(LIMITS.nameMaxChars).optional(),
   productName: z.string().max(LIMITS.nameMaxChars).optional(),
   sector: z.enum(SECTORS).optional(),
-  outputTonnesPerMonth: z.number().finite().positive().max(1e6).optional(),
+  outputTonnesPerMonth: z.number().positive().max(1e6).optional(),
   electricityKwhPerMonth: nonNegative(1e9).optional(),
   fuels: z.array(FuelUseSchema).max(LIMITS.maxFuels).optional(),
   motors: z.array(MotorSchema).max(LIMITS.maxMotors).optional(),
